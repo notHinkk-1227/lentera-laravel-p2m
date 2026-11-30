@@ -51,7 +51,7 @@ class WorkRepository
      */
     public function findPublished(array $filter = [], int $perPage = self::PAGE_SIZE): LengthAwarePaginator
     {
-        $query = Work::query()->published()->with(self::LIST_RELATIONS);
+        $query = Work::query()->published()->catalog()->with(self::LIST_RELATIONS);
 
         $this->applyFilters($query, $filter);
 
@@ -66,7 +66,7 @@ class WorkRepository
 
     public function latestPublished(int $limit, ?WorkType $type = null): Collection
     {
-        return Work::query()->published()->with(self::LIST_RELATIONS)
+        return Work::query()->published()->catalog()->with(self::LIST_RELATIONS)
             ->when($type !== null, fn (Builder $q) => $q->where('works.type', $type->value))
             ->orderByDesc('published_at')->orderByDesc('id')
             ->limit($limit)->get();
@@ -78,7 +78,7 @@ class WorkRepository
      */
     public function mostViewed(?WorkType $type, ?CarbonInterface $since, int $limit): Collection
     {
-        return Work::query()->published()
+        return Work::query()->published()->catalog()
             ->joinSub(PageView::totals(PageViewSubject::Work, $since), 'pv', 'pv.subject_id', '=', 'works.id')
             ->select('works.*', 'pv.total_views')
             ->with(self::LIST_RELATIONS)
@@ -95,7 +95,7 @@ class WorkRepository
      */
     public function classificationByFaculty(?WorkType $type, ?CarbonInterface $since): \Illuminate\Support\Collection
     {
-        return Work::query()->published()
+        return Work::query()->published()->catalog()
             ->join('study_programs', 'study_programs.id', '=', 'works.study_program_id')
             ->join('faculties', 'faculties.id', '=', 'study_programs.faculty_id')
             ->leftJoinSub(PageView::totals(PageViewSubject::Work, $since), 'pv', 'pv.subject_id', '=', 'works.id')
@@ -111,19 +111,23 @@ class WorkRepository
 
     public function mostDownloaded(int $limit): Collection
     {
-        return Work::query()->published()->with(self::LIST_RELATIONS)
+        return Work::query()->published()->catalog()->with(self::LIST_RELATIONS)
             ->orderByDesc('download_count')->orderByDesc('published_at')
             ->limit($limit)->get();
     }
 
-    /** null bila tidak ada atau belum terbit, supaya halaman memanggil abort(404) (FR-PUB-06). */
+    /**
+     * null bila tidak ada, belum terbit, atau bukan karya katalog (HKI dan buku tidak punya halaman detail),
+     * supaya halaman memanggil abort(404) (FR-PUB-06).
+     */
     public function findPublishedById(int $id): ?Work
     {
-        return Work::query()->published()->with(self::DETAIL_RELATIONS)->find($id);
+        return Work::query()->published()->catalog()->with(self::DETAIL_RELATIONS)->find($id);
     }
 
     /**
-     * Jumlah karya terbit per jenis, mis. ['RESEARCH' => 10, 'PKM' => 4].
+     * Jumlah karya terbit per jenis, mis. ['RESEARCH' => 10, 'PKM' => 4, 'HKI' => 2]. Semua jenis ikut dihitung
+     * supaya jumlah HKI dan buku bisa ditampilkan sebagai angka; untuk total karya katalog pakai countPublished().
      *
      * @return array<string, int>
      */
@@ -134,9 +138,10 @@ class WorkRepository
             ->mapWithKeys(fn ($row): array => [$row->type->value => (int) $row->total])->all();
     }
 
+    /** Jumlah karya katalog (penelitian dan PkM yang terbit); HKI dan buku tidak dihitung. */
     public function countPublished(): int
     {
-        return Work::query()->published()->count();
+        return Work::query()->published()->catalog()->count();
     }
 
     /** Kandidat "karya serupa": terbit, bukan karya itu sendiri, berbagi topik/SDG/prodi/kata kunci. */
@@ -145,7 +150,7 @@ class WorkRepository
         $sdgNumbers = $work->sdgs->pluck('number')->all();
         $keywords = $work->keywords->pluck('keyword')->all();
 
-        return Work::query()->published()
+        return Work::query()->published()->catalog()
             ->with(['faculty', 'studyProgram', 'authors', 'sdgs', 'keywords', 'roadmapTopic.stream'])
             ->whereKeyNot($work->getKey())
             ->where(function (Builder $q) use ($work, $sdgNumbers, $keywords): void {
@@ -172,7 +177,7 @@ class WorkRepository
      */
     public function getPublishedYears(): array
     {
-        return Work::query()->published()->distinct()->orderByDesc('year')
+        return Work::query()->published()->catalog()->distinct()->orderByDesc('year')
             ->pluck('year')->map(fn ($year): int => (int) $year)->all();
     }
 
@@ -184,13 +189,14 @@ class WorkRepository
     }
 
     /**
-     * Daftar semua karya untuk admin, terbaru dulu. Filter opsional: type (RESEARCH/PKM) dan faculty_id.
+     * Daftar karya katalog (penelitian dan PkM) untuk admin, terbaru dulu. HKI dan buku tidak dikelola di sini,
+     * hanya masuk lewat impor. Filter opsional: type (RESEARCH/PKM) dan faculty_id.
      *
      * @param  array{type?:?string, faculty_id?:?int}  $filters
      */
     public function paginateForAdmin(?WorkStatus $status = null, ?string $query = null, int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
-        return Work::query()->with(['faculty', 'studyProgram'])
+        return Work::query()->catalog()->with(['faculty', 'studyProgram'])
             ->when($status !== null, fn (Builder $q) => $q->where('works.status', $status->value))
             ->when(filled($filters['type'] ?? null), fn (Builder $q) => $q->where('works.type', (string) $filters['type']))
             ->when(filled($filters['faculty_id'] ?? null), fn (Builder $q) => $this->inFaculty($q, (int) $filters['faculty_id']))
@@ -271,7 +277,7 @@ class WorkRepository
     /** Tautan unduhan karya terbit; null bila tidak ada atau belum terbit (FR-PUB-06). */
     public function findDownloadInfo(int $id): ?Work
     {
-        return Work::query()->published()->select(['id', 'download_url'])->find($id);
+        return Work::query()->published()->catalog()->select(['id', 'download_url'])->find($id);
     }
 
     public function incrementDownloadCount(int $id): void
@@ -328,10 +334,10 @@ class WorkRepository
         return range($current - 5, $current);
     }
 
-    /** Semua karya terbit satu penulis, terbaru dulu. */
+    /** Karya katalog (penelitian dan PkM) terbit satu penulis, terbaru dulu. HKI dan buku hanya dihitung di statsByAuthor(). */
     public function findByAuthor(int $authorId): Collection
     {
-        return Work::query()->published()
+        return Work::query()->published()->catalog()
             ->with(['faculty', 'authors.lecturerProfile', 'sdgs', 'studyProgram', 'roadmapTopic.stream'])
             ->whereHas('authors', fn (Builder $q) => $q->where('authors.id', $authorId))
             ->orderByDesc('year')->orderBy('type')->orderBy('title')
@@ -339,7 +345,9 @@ class WorkRepository
     }
 
     /**
-     * Jumlah karya terbit per jenis dan per tahun untuk satu penulis, serta total kali dibuka.
+     * Jumlah karya terbit per jenis dan per tahun untuk satu penulis. 'counts' dan 'perYear' memuat semua jenis
+     * (termasuk HKI dan buku, yang hanya ditampilkan sebagai angka). 'total' dan 'opened' hanya menghitung
+     * karya katalog (penelitian dan PkM).
      *
      * @return array{counts: array<string, int>, perYear: array<string, array<int, int>>, total: int, opened: int}
      */
@@ -358,19 +366,24 @@ class WorkRepository
             ->get();
 
         $opened = 0;
+        $catalogTotal = 0;
         foreach ($rows as $row) {
             $counts[$row->type] += (int) $row->total;
-            $opened += (int) $row->opened;
+            if (WorkType::from($row->type)->hasDetailPage()) {
+                $catalogTotal += (int) $row->total;
+                $opened += (int) $row->opened;
+            }
             if (isset($perYear[$row->type][(int) $row->year])) {
                 $perYear[$row->type][(int) $row->year] = (int) $row->total;
             }
         }
 
-        return ['counts' => $counts, 'perYear' => $perYear, 'total' => array_sum($counts), 'opened' => $opened];
+        return ['counts' => $counts, 'perYear' => $perYear, 'total' => $catalogTotal, 'opened' => $opened];
     }
 
     /**
-     * Dosen publik yang paling sering berkarya bersama dosen ini.
+     * Dosen publik yang paling sering berkarya bersama dosen ini. Hanya karya katalog (penelitian dan PkM) yang
+     * dihitung; HKI dan buku tidak membentuk kolaborasi.
      *
      * @return \Illuminate\Support\Collection<int, object{id: int, slug: string, name: string, weight: int}>
      */
@@ -380,8 +393,11 @@ class WorkRepository
             ->join('work_authors as other', function ($join): void {
                 $join->on('other.work_id', '=', 'me.work_id')->on('other.author_id', '<>', 'me.author_id');
             })
+            ->join('works as w', 'w.id', '=', 'me.work_id')
             ->join('authors as a', 'a.id', '=', 'other.author_id')
             ->join('lecturer_profiles as lp', 'lp.author_id', '=', 'a.id')
+            ->where('w.status', WorkStatus::Published->value)
+            ->whereIn('w.type', WorkType::catalogValues())
             ->where('me.author_id', $authorId)
             ->where('lp.is_public', true)
             ->selectRaw('a.id AS id, lp.slug AS slug, a.name AS name, COUNT(*) AS weight')
@@ -411,6 +427,9 @@ class WorkRepository
             ->join('work_authors as b', function ($join): void {
                 $join->on('b.work_id', '=', 'a.work_id')->on('b.author_id', '>', 'a.author_id');
             })
+            ->join('works as w', 'w.id', '=', 'a.work_id')
+            ->where('w.status', WorkStatus::Published->value)
+            ->whereIn('w.type', WorkType::catalogValues())
             ->whereIn('a.author_id', $ids)
             ->whereIn('b.author_id', $ids)
             ->selectRaw('a.author_id AS source, b.author_id AS target, COUNT(*) AS weight')

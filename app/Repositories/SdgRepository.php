@@ -17,7 +17,7 @@ class SdgRepository
     /** Semua SDG beserta jumlah karya terbitnya, untuk grid di beranda. */
     public function getAllWithPublishedCounts(): Collection
     {
-        return Sdg::query()->withCount(['works' => fn ($query) => $query->published()])->orderBy('number')->get();
+        return Sdg::query()->withCount(['works' => fn ($query) => $query->published()->catalog()])->orderBy('number')->get();
     }
 
     /** @param  array<int, int>  $numbers */

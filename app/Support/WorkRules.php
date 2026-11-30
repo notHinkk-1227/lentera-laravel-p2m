@@ -18,9 +18,9 @@ final class WorkRules
             'title' => ['required', 'string', 'min:5', 'max:500'],
             'abstract' => ['nullable', 'string', 'max:10000'],
             'year' => ['required', 'integer', 'between:1990,'.((int) date('Y') + 1)],
-            'type' => ['required', 'in:RESEARCH,PKM,HKI,BUKU'],
+            'type' => ['required', 'in:RESEARCH,PKM'],
             'faculty_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:faculties,id'],
-            // Prodi wajib untuk penelitian dan PkM; HKI dan buku boleh tanpa prodi.
+            // Prodi wajib untuk penelitian dan PkM, satu-satunya jenis karya yang diinput admin.
             'study_program_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:study_programs,id'],
             'detail' => ['nullable', 'string', 'max:2000'],
             'venue' => ['nullable', 'string', 'max:255'],

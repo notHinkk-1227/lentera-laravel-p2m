@@ -36,7 +36,7 @@ class WorkController extends Controller
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'type' => ['nullable', 'in:RESEARCH,PKM,HKI,BUKU'],
+            'type' => ['nullable', 'in:RESEARCH,PKM'],
             'faculty_id' => ['nullable', 'integer', 'min:1'],
         ]);
 
@@ -100,7 +100,9 @@ class WorkController extends Controller
     private function findOrFail(int $id): Work
     {
         $article = $this->articleRepository->findById($id);
-        abort_if($article === null, 404);
+
+        // HKI dan buku tidak dikelola lewat form ini (masuk lewat impor dan hanya dihitung per dosen).
+        abort_if($article === null || ! $article->type->hasDetailPage(), 404);
 
         return $article;
     }

@@ -38,7 +38,6 @@ class HomeController extends Controller
                 'research' => $articlesByType[WorkType::Research->value] ?? 0,
                 'pkm' => $articlesByType[WorkType::Pkm->value] ?? 0,
                 'lecturers' => $this->maestro->countPublic(),
-                'works' => $this->articles->countPublished(),
                 'hki' => $articlesByType[WorkType::Hki->value] ?? 0,
                 'books' => $articlesByType[WorkType::Buku->value] ?? 0,
             ],

@@ -71,10 +71,6 @@
                 <label class="btn btn-outline-secondary" for="type-research">Penelitian</label>
                 <input type="radio" class="btn-check" name="type" id="type-pkm" value="PKM" @checked($type === 'PKM')>
                 <label class="btn btn-outline-secondary" for="type-pkm">PkM</label>
-                <input type="radio" class="btn-check" name="type" id="type-hki" value="HKI" @checked($type === 'HKI')>
-                <label class="btn btn-outline-secondary" for="type-hki">HKI</label>
-                <input type="radio" class="btn-check" name="type" id="type-buku" value="BUKU" @checked($type === 'BUKU')>
-                <label class="btn btn-outline-secondary" for="type-buku">Buku</label>
             </div>
         </div>
         <div class="col-md-6">
@@ -245,7 +241,7 @@
             <label for="download_url" class="form-label">Tautan sumber <span class="text-body-secondary small">(LENTERA tidak menyimpan berkas, hanya menaut ke situs asal)</span></label>
             <input type="url" id="download_url" name="download_url" value="{{ $v('download_url') }}" class="form-control @error('download_url') is-invalid @enderror" placeholder="https://…">
         </div>
-        <div class="col-12"><label for="detail" class="form-label">Keterangan <span class="text-body-secondary small">(opsional; mis. penerbit buku, status HKI, skema)</span></label><input type="text" id="detail" name="detail" value="{{ $v('detail') }}" maxlength="2000" class="form-control @error('detail') is-invalid @enderror"></div>
+        <div class="col-12"><label for="detail" class="form-label">Keterangan <span class="text-body-secondary small">(opsional; mis. skema pendanaan)</span></label><input type="text" id="detail" name="detail" value="{{ $v('detail') }}" maxlength="2000" class="form-control @error('detail') is-invalid @enderror"></div>
         <div class="col-md-6"><label for="doi" class="form-label">DOI</label><input type="text" id="doi" name="doi" value="{{ $v('doi') }}" class="form-control @error('doi') is-invalid @enderror" placeholder="10.1234/contoh"></div>
         <div class="col-md-6"><label for="scopus_url" class="form-label">Scopus</label><input type="url" id="scopus_url" name="scopus_url" value="{{ $v('scopus_url') }}" class="form-control @error('scopus_url') is-invalid @enderror" placeholder="https://…"></div>
         <div class="col-md-6"><label for="scholar_url" class="form-label">Google Scholar</label><input type="url" id="scholar_url" name="scholar_url" value="{{ $v('scholar_url') }}" class="form-control @error('scholar_url') is-invalid @enderror" placeholder="https://…"></div>

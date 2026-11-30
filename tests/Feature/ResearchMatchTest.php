@@ -45,8 +45,8 @@ class ResearchMatchTest extends TestCase
         $this->work('A-1', 'RESEARCH', 'Blockchain Untuk Koperasi', [$this->andi]);
         $this->work('B-1', 'RESEARCH', 'Blockchain Rantai Pasok', [$this->budi]);
         $this->work('B-2', 'RESEARCH', 'Blockchain Kesehatan', [$this->budi]);
-        $this->work('C-1', 'HKI', 'Aplikasi Blockchain', [$this->citra]);
-        $this->work('C-2', 'HKI', 'Beton Ringan', [$this->citra]);
+        $this->work('C-1', 'PKM', 'Aplikasi Blockchain', [$this->citra]);
+        $this->work('C-2', 'RESEARCH', 'Beton Ringan', [$this->citra]);
         $this->work('AB-1', 'PKM', 'Literasi Keuangan Desa', [$this->andi, $this->budi]);
     }
 
@@ -107,7 +107,7 @@ class ResearchMatchTest extends TestCase
 
     public function test_filter_jenis_dan_prodi_mempersempit_hasil(): void
     {
-        $this->assertSame(['citra-lestari'], array_column($this->match(['topics' => ['blockchain'], 'kind' => 'HKI'])->json('results'), 'slug'));
+        $this->assertSame(['citra-lestari'], array_column($this->match(['topics' => ['blockchain'], 'kind' => 'PKM'])->json('results'), 'slug'));
         $this->assertSame(['citra-lestari'], array_column($this->match(['topics' => ['blockchain'], 'prodi' => 'Teknik Sipil'])->json('results'), 'slug'));
     }
 
@@ -135,6 +135,8 @@ class ResearchMatchTest extends TestCase
     public function test_input_tidak_valid_ditolak(): void
     {
         $this->match(['kind' => 'JURNAL'])->assertUnprocessable()->assertJsonValidationErrors('kind');
+        $this->match(['kind' => 'HKI'])->assertUnprocessable()->assertJsonValidationErrors('kind');
+        $this->match(['kind' => 'BUKU'])->assertUnprocessable()->assertJsonValidationErrors('kind');
         $this->match(['topics' => 'bukan-array'])->assertUnprocessable()->assertJsonValidationErrors('topics');
         $this->match(['q' => str_repeat('a', 101)])->assertUnprocessable()->assertJsonValidationErrors('q');
     }
@@ -169,5 +171,14 @@ class ResearchMatchTest extends TestCase
             ->assertSee('Riset Match')
             ->assertSee(route('maestro.match', 'andi-wijaya'), false)
             ->assertSee('js/riset-match.js', false);
+    }
+
+    public function test_hki_dan_buku_tidak_ikut_menentukan_kecocokan(): void
+    {
+        $this->work('C-3', 'HKI', 'Hak Cipta Kecerdasan Buatan', [$this->citra]);
+        $this->work('C-4', 'BUKU', 'Buku Kecerdasan Buatan', [$this->budi]);
+
+        $this->match(['q' => 'kecerdasan'])->assertOk()->assertJsonPath('count', 0);
+        $this->assertNotContains('kecerdasan', $this->match()->json('topics'));
     }
 }

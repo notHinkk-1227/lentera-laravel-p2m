@@ -274,8 +274,6 @@ class WorkExcelImportService
         return match ($value) {
             'PENELITIAN' => 'RESEARCH',
             'PKM', 'PENGABDIAN', 'PENGABDIAN KEPADA MASYARAKAT' => 'PKM',
-            'HKI', 'HAKI', 'KEKAYAAN INTELEKTUAL' => 'HKI',
-            'BUKU' => 'BUKU',
             default => $value,
         };
     }
