@@ -55,7 +55,7 @@ class MaestroController extends Controller
             'topics' => ['nullable', 'array', 'max:50'],
             'topics.*' => ['string', 'max:40'],
             'q' => ['nullable', 'string', 'max:100'],
-            'kind' => ['nullable', 'in:PKM,RESEARCH,HKI,BUKU'],
+            'kind' => ['nullable', 'in:PKM,RESEARCH'],
             'prodi' => ['nullable', 'string', 'max:150'],
             'new_only' => ['nullable', 'boolean'],
         ]);

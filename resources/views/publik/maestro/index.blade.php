@@ -99,6 +99,8 @@
                             <span><i class="bi bi-file-earmark-text me-1"></i>{{ $lecturer->scopus_docs }} dokumen Scopus</span>
                             <span><i class="bi bi-quote me-1"></i>{{ $lecturer->scopus_citations }} sitasi</span>
                             <span><i class="bi bi-journal-text me-1"></i>{{ $lecturer->works_count }} karya</span>
+                            <span><i class="bi bi-award me-1"></i>{{ $lecturer->hki_count }} HKI</span>
+                            <span><i class="bi bi-book me-1"></i>{{ $lecturer->books_count }} buku</span>
                         </div>
                     </div>
                 </a>

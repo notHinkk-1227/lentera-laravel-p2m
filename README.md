@@ -2,7 +2,7 @@
 
 Katalog karya penelitian dan pengabdian kepada masyarakat (PkM). Pengunjung bisa mencari dan membuka karya tanpa login. Admin mengelola karya satu per satu atau lewat impor massal, serta mengelola data penulis, fakultas, dan program studi. LENTERA tidak menyimpan berkas karya, hanya menaut ke situs asalnya.
 
-Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya, jaringan kolaborasi, dan Riset Match untuk mencari rekan kolaborasi.
+Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya penelitian dan PkM, jaringan kolaborasi, dan Riset Match untuk mencari rekan kolaborasi. HKI dan buku hanya ditampilkan sebagai jumlah per dosen.
 
 Dibangun dengan Laravel 13 dan Bootstrap. Aset tampilan ada langsung di `public/`, jadi tidak perlu Node.js atau proses build.
 
@@ -65,7 +65,7 @@ File ekspor berisi data pribadi dosen (NIDN dan sejenisnya). Jangan menyimpannya
 
 ## Menjaga kualitas data
 
-Satu tabel `works` menampung semua karya (penelitian, PkM, HKI, buku). Penulis disimpan sebagai identitas (`authors`); ia dosen bila punya profil di `lecturer_profiles`. Nama dicocokkan oleh `AuthorResolver`: alias yang sudah dikenal, nama persis (tanpa gelar), lalu dosen yang mirip (urutan terbalik, singkatan, nama tengah dihilangkan, salah ketik kecil). Bila ada lebih dari satu kandidat, nama ditolak dan tidak pernah ditebak.
+Satu tabel `works` menampung semua karya (penelitian, PkM, HKI, buku), tetapi hanya **penelitian dan PkM** yang diperlakukan sebagai karya katalog: tampil di `/lentera`, pencarian, profil dosen, jaringan kolaborasi, dan Riset Match, serta punya halaman detail (scope `Work::catalog()`, `WorkType::hasDetailPage()`). **HKI dan buku** hanya dihitung jumlahnya per dosen, tidak punya halaman detail, dan hanya masuk lewat impor SINTA (`lentera:import-karya`), bukan lewat form atau impor Excel admin. Penulis disimpan sebagai identitas (`authors`); ia dosen bila punya profil di `lecturer_profiles`. Nama dicocokkan oleh `AuthorResolver`: alias yang sudah dikenal, nama persis (tanpa gelar), lalu dosen yang mirip (urutan terbalik, singkatan, nama tengah dihilangkan, salah ketik kecil). Bila ada lebih dari satu kandidat, nama ditolak dan tidak pernah ditebak.
 
 ```sh
 php artisan lentera:audit-data               # laporkan penulis hantu, karya tanpa penulis/prodi, nama kembar

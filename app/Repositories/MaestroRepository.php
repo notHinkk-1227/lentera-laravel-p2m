@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Enums\PageViewSubject;
+use App\Enums\WorkType;
 use App\Models\AuthorAlias;
 use App\Models\LecturerProfile;
 use App\Models\PageView;
@@ -17,7 +18,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Direktori MAESTRO. Profil publik = LecturerProfile dengan is_public = 1.
- * Statistik hanya menghitung karya PUBLISHED. NIDN tidak pernah ikut diambil ke tampilan karena
+ * Karya dosen yang dihitung dan ditampilkan hanya penelitian dan PkM yang terbit (scope catalog()). HKI dan buku
+ * hanya dihitung jumlahnya (hki_count, books_count) di direktori. NIDN tidak pernah ikut diambil ke tampilan karena
  * model menyembunyikannya. Karya dosen datang dari satu tabel (works) lewat work_authors.
  */
 class MaestroRepository
@@ -30,7 +32,11 @@ class MaestroRepository
     {
         $builder = $this->publicProfiles()
             ->with(['author', 'faculty', 'studyProgram'])
-            ->withCount(['works' => fn (Builder $q) => $q->published()])
+            ->withCount([
+                'works' => fn (Builder $q) => $q->published()->catalog(),
+                'works as hki_count' => fn (Builder $q) => $q->published()->where('works.type', WorkType::Hki->value),
+                'works as books_count' => fn (Builder $q) => $q->published()->where('works.type', WorkType::Buku->value),
+            ])
             ->when(filled($query), fn (Builder $q) => $this->matchingName($q, (string) $query))
             ->when($facultyId !== null, fn (Builder $q) => $q->whereHas('studyProgram', fn (Builder $p) => $p->where('faculty_id', $facultyId)))
             ->when($programId !== null, fn (Builder $q) => $q->where('lecturer_profiles.study_program_id', $programId));
@@ -67,7 +73,7 @@ class MaestroRepository
                 ->orderByDesc('lecturer_profiles.scopus_h_index')->orderByDesc('lecturer_profiles.scopus_citations'),
         };
 
-        return $builder->with(['author', 'faculty', 'studyProgram'])->withCount(['works' => fn (Builder $q) => $q->published()])
+        return $builder->with(['author', 'faculty', 'studyProgram'])->withCount(['works' => fn (Builder $q) => $q->published()->catalog()])
             ->orderBy('authors.name')->orderBy('lecturer_profiles.author_id')
             ->limit($limit)->get();
     }
@@ -102,7 +108,7 @@ class MaestroRepository
     public function getPublicWithWorks(): Collection
     {
         return $this->publicProfiles()
-            ->with(['author', 'studyProgram', 'works' => fn ($q) => $q->published()->select('works.id', 'works.type', 'works.year', 'works.title', 'works.roadmap_note')])
+            ->with(['author', 'studyProgram', 'works' => fn ($q) => $q->published()->catalog()->select('works.id', 'works.type', 'works.year', 'works.title', 'works.roadmap_note')])
             ->get();
     }
 

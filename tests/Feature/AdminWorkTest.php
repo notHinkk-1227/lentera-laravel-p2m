@@ -349,4 +349,20 @@ class AdminWorkTest extends TestCase
 
         $this->actingAs($this->admin)->getJson(route('admin.authors.search', ['q' => 'A']))->assertStatus(422);
     }
+
+    public function test_hki_dan_buku_tidak_bisa_diinput_atau_diubah_lewat_form_admin(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.articles.store'), $this->payload(['type' => 'HKI']))
+            ->assertSessionHasErrors('type');
+        $this->assertSame(0, Work::query()->count());
+
+        $hki = Work::create(['type' => 'HKI', 'year' => 2025, 'title' => 'Hak Cipta Impor', 'external_key' => 'HKI:1']);
+        $this->makeArticle('Karya Katalog Admin');
+
+        $this->actingAs($this->admin)->get(route('admin.articles.index'))->assertOk()
+            ->assertSee('Karya Katalog Admin')->assertDontSee('Hak Cipta Impor');
+        $this->actingAs($this->admin)->get(route('admin.articles.edit', $hki->id))->assertNotFound();
+        $this->actingAs($this->admin)->delete(route('admin.articles.destroy', $hki->id))->assertNotFound();
+        $this->assertNotNull(Work::query()->find($hki->id));
+    }
 }
