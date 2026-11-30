@@ -1,0 +1,140 @@
+.brand-word { letter-spacing: .06em; color: var(--brand-word); font-weight: 700; font-size: 1.05rem; white-space: nowrap; }
+.brand-logo { flex-shrink: 0; }
+/* Biru logo asli hampir hilang di latar gelap, jadi tema gelap memakai versi dengan biru lebih terang. */
+.brand-logo-on-dark { display: none; }
+[data-bs-theme="dark"] .brand-logo-on-light { display: none; }
+[data-bs-theme="dark"] .brand-logo-on-dark { display: inline; }
+.btn-lentera {
+    --bs-btn-color: var(--on-brand); --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-color: var(--on-brand); --bs-btn-hover-bg: var(--brand-hover); --bs-btn-hover-border-color: var(--brand-hover);
+    --bs-btn-active-color: var(--on-brand); --bs-btn-active-bg: var(--brand-active); --bs-btn-active-border-color: var(--brand-active);
+    --bs-btn-disabled-color: var(--on-brand); --bs-btn-disabled-bg: var(--brand); --bs-btn-disabled-border-color: var(--brand);
+}
+.hero { position: relative; background-size: cover; background-position: center; image-rendering: pixelated; }
+.hero::before { content: ""; position: absolute; inset: 0; background: rgba(10, 10, 10, .72); }
+.hero > .hero-inner { position: relative; }
+.article-card { transition: transform .15s ease, border-color .15s ease; }
+.article-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.article-card .cover { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; image-rendering: pixelated; }
+.article-card .card-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pill { text-decoration: none; }
+.abstract { white-space: pre-line; line-height: 1.75; }
+
+/* Warna tautan dan latar tiap palet ada di palettes.css. */
+.breadcrumb a { text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.form-check-input:checked { background-color: var(--brand); border-color: var(--brand); }
+/* Fokus netral supaya tidak tertukar dengan tanda kesalahan. */
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: var(--bs-secondary-color); box-shadow: 0 0 0 .25rem rgba(127, 127, 127, .3); }
+.pagination {
+    --bs-pagination-color: var(--bs-body-color); --bs-pagination-hover-color: var(--bs-body-color); --bs-pagination-focus-color: var(--bs-body-color);
+    --bs-pagination-focus-box-shadow: 0 0 0 .25rem rgba(127, 127, 127, .3);
+    --bs-pagination-active-color: var(--on-brand); --bs-pagination-active-bg: var(--brand); --bs-pagination-active-border-color: var(--brand);
+}
+
+/* Tombol sekunder harus tetap terbaca di kedua tema; warna bawaannya nyaris hilang di tema gelap. */
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color); --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: var(--bs-body-color); --bs-btn-hover-bg: var(--bs-secondary-bg); --bs-btn-hover-border-color: var(--bs-secondary-color);
+    --bs-btn-active-color: var(--on-brand); --bs-btn-active-bg: var(--brand); --bs-btn-active-border-color: var(--brand);
+    --bs-btn-disabled-color: var(--bs-secondary-color); --bs-btn-disabled-border-color: var(--bs-border-color);
+}
+
+/* Menu samping admin */
+.side-menu { --bs-nav-pills-link-active-color: var(--on-brand); --bs-nav-pills-link-active-bg: var(--brand); --bs-nav-link-color: var(--bs-body-color); --bs-nav-link-hover-color: var(--bs-body-color); }
+.side-menu .nav-link:not(.active):hover { background: var(--bs-secondary-bg); }
+
+/* Kartu karya: fakultas yang panjang dipotong, bukan membuat kaki kartu turun dua baris. */
+.article-card .card-footer { flex-wrap: nowrap; }
+.article-card .card-source { display: flex; min-width: 0; }
+.article-card .card-footer > :last-child { flex-shrink: 0; white-space: nowrap; }
+
+/* Daftar nama dipisah koma tanpa spasi sebelum koma. */
+.name-list > span:not(:last-child)::after { content: ","; }
+/* Tautan yang berjajar tidak diberi warna merek supaya tidak mengalahkan judul. */
+.quiet-links a { color: inherit; text-decoration-color: var(--bs-border-color); }
+.quiet-links a:hover { color: var(--bs-link-color); text-decoration-color: currentColor; }
+
+/* Tabel admin dengan kolom sejajar antartabel */
+.table-fixed { table-layout: fixed; }
+.table-fixed .col-count { width: 6rem; }
+.table-fixed .col-actions { width: 13rem; }
+.col-title { min-width: 18rem; }
+.col-faculty { min-width: 13rem; }
+
+/* Navbar: logo di kiri, tautan tepat di tengah, tombol di kanan. */
+.site-navbar { min-height: 3.5rem; --bs-navbar-padding-y: .5rem; }
+.site-navbar .dropdown-menu { --bs-dropdown-link-active-color: var(--on-brand); --bs-dropdown-link-active-bg: var(--brand); }
+.palette-swatch { display: inline-block; width: .85rem; height: .85rem; border-radius: 50%; border: 1px solid var(--bs-border-color); }
+.dropdown-item.d-flex .palette-swatch + .palette-swatch { margin-left: -.65rem; margin-right: .25rem; }
+.site-navbar .user-name { display: inline-block; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+.site-nav-actions { display: flex; align-items: center; gap: .5rem; }
+
+@media (min-width: 992px) {
+    .site-nav-links { position: absolute; left: 50%; transform: translateX(-50%); gap: .25rem; }
+    .site-nav-links .nav-link { position: relative; }
+    .site-nav-links .nav-link:hover { color: var(--bs-body-color); }
+    .site-nav-links .nav-link.active::after {
+        content: ""; position: absolute; left: .5rem; right: .5rem; bottom: -.5rem;
+        height: 2px; background: var(--accent);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .brand-word { font-size: .95rem; letter-spacing: .02em; }
+}
+
+@media (max-width: 991.98px) {
+    .site-nav-links { padding-top: .5rem; }
+    .site-nav-links .nav-link { padding-inline: .75rem; border-radius: var(--bs-border-radius); }
+    .site-nav-links .nav-link.active { background: var(--bs-secondary-bg); box-shadow: inset 3px 0 0 var(--accent); }
+    .site-nav-actions { justify-content: space-between; margin-top: .5rem; padding: .75rem 0 .25rem; border-top: 1px solid var(--bs-border-color); }
+}
+
+/* Pencarian di navbar: disembunyikan saat lebar tanggung supaya tidak menabrak tautan tengah. */
+.site-nav-end { display: flex; flex-direction: column; }
+.site-nav-search { margin-top: .75rem; }
+
+@media (min-width: 992px) {
+    .site-nav-end { flex-direction: row; align-items: center; gap: .5rem; }
+    .site-nav-search { display: none; margin-top: 0; }
+}
+
+@media (min-width: 1200px) {
+    .site-nav-search { display: block; width: clamp(13rem, 15vw, 15rem); }
+}
+
+/* Beranda */
+.hero-landing { padding: 5rem 0; }
+.hero-landing::before { background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); }
+.hero-search { max-width: 44rem; }
+.hero-search .form-control { background: #fff; color: #212529; border-color: #fff; }
+.hero-search .form-control::placeholder { color: #6c757d; }
+.landing-section { max-width: 1320px; margin-inline: auto; }
+
+.browse-brand { --browse-fg: var(--link); --browse-bg: rgba(var(--link-rgb), .12); }
+.browse-accent { --browse-fg: var(--accent-text); --browse-bg: rgba(234, 138, 28, .15); }
+.browse-card { transition: transform .15s ease, border-color .15s ease; }
+.browse-card:hover { transform: translateY(-3px); border-color: var(--browse-fg); }
+.browse-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; font-size: 1.25rem; background: var(--browse-bg); color: var(--browse-fg); }
+.browse-count { font-size: 1.5rem; font-weight: 700; line-height: 1; color: var(--browse-fg); }
+
+.sdg-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 47rem; }
+.sdg-grid > * { flex: 0 0 76px; }
+.sdg-grid img { display: block; width: 100%; height: auto; border-radius: 4px; transition: transform .15s ease; }
+.sdg-grid a:hover img { transform: scale(1.06); }
+.sdg-grid .is-empty img { opacity: .35; filter: grayscale(.6); }
+
+.min-w-0 { min-width: 0; }
+
+/* Sorotan: lencana H-Index dan skor. */
+.badge-highlight { background: var(--highlight); color: var(--on-highlight); }
+
+/* Beranda: karya populer, klasifikasi fakultas, dan dosen teratas. */
+.home-tabs .nav-link { color: var(--bs-body-color); }
+.home-tabs .nav-link.active { background: var(--link); color: #fff; }
+.rank-no { flex: 0 0 2rem; width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 700; font-size: .875rem; background: rgba(var(--link-rgb), .12); color: var(--link); }
+.rank-row { transition: border-color .15s ease; }
+.rank-row:hover { border-color: var(--link); }
+.faculty-bar { height: .5rem; border-radius: 999px; background: rgba(var(--link-rgb), .12); overflow: hidden; }
+.faculty-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--link); }

@@ -1,0 +1,80 @@
+/*
+ * Versi warna berdasarkan logo (biru #383B86, oranye #EA8A1C). Palet aktif ditentukan atribut
+ * data-palette pada <html>. --link-rgb harus sama dengan --link, karena Bootstrap memakai keduanya.
+ */
+
+/* ---- Biru Logo: biru dominan, oranye sebagai aksen ---- */
+[data-palette="biru"] {
+    --brand: #383b86; --brand-hover: #2e3170; --brand-active: #25285c; --on-brand: #ffffff;
+    --brand-word: #383b86; --accent: #c46c08; --accent-text: #a85400;
+    --link: #383b86; --link-rgb: 56, 59, 134; --link-hover: #25285c; --link-hover-rgb: 37, 40, 92;
+    --highlight: #ea8a1c; --on-highlight: #1f1f3d;
+    --hero-from: rgba(20, 21, 56, .94); --hero-to: rgba(56, 59, 134, .8);
+}
+[data-palette="biru"][data-bs-theme="dark"] {
+    --brand: #565bc4; --brand-hover: #4a4fb0; --brand-active: #40449b; --on-brand: #ffffff;
+    --brand-word: #a9adf5; --accent: #ea8a1c; --accent-text: #f5a94e;
+    --link: #a9adf5; --link-rgb: 169, 173, 245; --link-hover: #c9ccfa; --link-hover-rgb: 201, 204, 250;
+    --highlight: #ea8a1c; --on-highlight: #1f1f3d;
+}
+
+/* ---- Oranye Hangat: oranye dominan, biru sebagai penyeimbang ---- */
+[data-palette="oranye"] {
+    --brand: #b05800; --brand-hover: #964b00; --brand-active: #7e3f00; --on-brand: #ffffff;
+    --brand-word: #a85400; --accent: #383b86; --accent-text: #383b86;
+    --link: #a05000; --link-rgb: 160, 80, 0; --link-hover: #7e3f00; --link-hover-rgb: 126, 63, 0;
+    --highlight: #383b86; --on-highlight: #ffffff;
+    --hero-from: rgba(38, 20, 6, .94); --hero-to: rgba(176, 88, 0, .74);
+}
+[data-palette="oranye"][data-bs-theme="dark"] {
+    --brand: #b05800; --brand-hover: #964b00; --brand-active: #7e3f00; --on-brand: #ffffff;
+    --brand-word: #f5a94e; --accent: #ea8a1c; --accent-text: #a9adf5;
+    --link: #f5a94e; --link-rgb: 245, 169, 78; --link-hover: #fac98a; --link-hover-rgb: 250, 201, 138;
+    --highlight: #f5a94e; --on-highlight: #2a1800;
+}
+
+/* ---- Biru & Oranye: identitas biru, tombol ajakan oranye ---- */
+[data-palette="duo"] {
+    --brand: #ea8a1c; --brand-hover: #d97f14; --brand-active: #cc7510; --on-brand: #1f1f3d;
+    --brand-word: #383b86; --accent: #c46c08; --accent-text: #383b86;
+    --link: #383b86; --link-rgb: 56, 59, 134; --link-hover: #25285c; --link-hover-rgb: 37, 40, 92;
+    --highlight: #383b86; --on-highlight: #ffffff;
+    --hero-from: rgba(20, 21, 56, .94); --hero-to: rgba(56, 59, 134, .8);
+}
+[data-palette="duo"][data-bs-theme="dark"] {
+    --brand: #ea8a1c; --brand-hover: #f09a35; --brand-active: #d47a12; --on-brand: #1f1f3d;
+    --brand-word: #a9adf5; --accent: #ea8a1c; --accent-text: #f5a94e;
+    --link: #a9adf5; --link-rgb: 169, 173, 245; --link-hover: #c9ccfa; --link-hover-rgb: 201, 204, 250;
+    --highlight: #ea8a1c; --on-highlight: #1f1f3d;
+}
+
+/* ---- Indigo Lembut: latar halaman ikut bernuansa biru ---- */
+[data-palette="lembut"] {
+    --brand: #4f53b0; --brand-hover: #43479a; --brand-active: #383b86; --on-brand: #ffffff;
+    --brand-word: #383b86; --accent: #bd6707; --accent-text: #43479a;
+    --link: #43479a; --link-rgb: 67, 71, 154; --link-hover: #2e3170; --link-hover-rgb: 46, 49, 112;
+    --highlight: #4f53b0; --on-highlight: #ffffff;
+    --hero-from: rgba(46, 49, 112, .92); --hero-to: rgba(105, 110, 200, .74);
+    --bs-body-bg: #f6f6fc; --bs-body-bg-rgb: 246, 246, 252;
+    --bs-tertiary-bg: #eeeef9; --bs-tertiary-bg-rgb: 238, 238, 249;
+    --bs-secondary-bg: #e4e4f3; --bs-secondary-bg-rgb: 228, 228, 243;
+    --bs-border-color: #d5d6ea;
+}
+[data-palette="lembut"] .card { --bs-card-bg: #ffffff; }
+[data-palette="lembut"][data-bs-theme="dark"] {
+    --brand: #5a5ec8; --brand-hover: #4e52b4; --brand-active: #4347a0; --on-brand: #ffffff;
+    --brand-word: #b9bcf7; --accent: #ea8a1c; --accent-text: #f5a94e;
+    --link: #b9bcf7; --link-rgb: 185, 188, 247; --link-hover: #d5d7fb; --link-hover-rgb: 213, 215, 251;
+    --highlight: #f5a94e; --on-highlight: #1f1f3d;
+    --bs-body-bg: #191a2e; --bs-body-bg-rgb: 25, 26, 46;
+    --bs-tertiary-bg: #22233a; --bs-tertiary-bg-rgb: 34, 35, 58;
+    --bs-secondary-bg: #2c2d48; --bs-secondary-bg-rgb: 44, 45, 72;
+    --bs-border-color: #3a3c5c;
+}
+[data-palette="lembut"][data-bs-theme="dark"] .card { --bs-card-bg: #1f2036; }
+
+/* Semua palet menyalurkan warna tautannya ke Bootstrap. */
+[data-palette] {
+    --bs-link-color: var(--link); --bs-link-color-rgb: var(--link-rgb);
+    --bs-link-hover-color: var(--link-hover); --bs-link-hover-color-rgb: var(--link-hover-rgb);
+}
