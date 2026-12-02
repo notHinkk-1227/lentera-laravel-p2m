@@ -1,0 +1,74 @@
+# Pemakaian:
+#   1. cp .env.docker.example .env      (lalu isi nilainya)
+#   2. docker compose up -d --build
+#
+# Urutan start otomatis:
+#   sqlserver (sehat) -> db-init (membuat database) -> app (migrasi lalu jalan)
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: lentera-sqlserver
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD:?Isi DB_PASSWORD di file .env}
+    ports:
+      # Hanya untuk akses dari komputer ini (SSMS/DBeaver). Aplikasi TIDAK memakai port ini,
+      # ia terhubung lewat jaringan internal Docker. Ubah SQL_HOST_PORT di .env jika bentrok,
+      # atau hapus baris ini jika tidak perlu akses dari luar container.
+      - "127.0.0.1:${SQL_HOST_PORT:-14330}:1433"
+    volumes:
+      - lentera_sqldata:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          SQLCMD=/opt/mssql-tools18/bin/sqlcmd
+          [ -x "$$SQLCMD" ] || SQLCMD=/opt/mssql-tools/bin/sqlcmd
+          "$$SQLCMD" -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Berjalan sekali: membuat database jika belum ada, lalu selesai.
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: lentera-db-init
+    restart: "no"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_DATABASE:-lentera}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        SQLCMD=/opt/mssql-tools18/bin/sqlcmd
+        [ -x "$$SQLCMD" ] || SQLCMD=/opt/mssql-tools/bin/sqlcmd
+        "$$SQLCMD" -S sqlserver -U sa -P "$$MSSQL_SA_PASSWORD" -C -b \
+          -Q "IF DB_ID(N'$$DB_NAME') IS NULL CREATE DATABASE [$$DB_NAME];"
+        echo "Database $$DB_NAME siap."
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lentera-app:latest
+    container_name: lentera-app
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    ports:
+      - "${APP_PORT:-8080}:80"
+    volumes:
+      - lentera_storage:/var/www/html/storage
+
+volumes:
+  lentera_storage:
+  lentera_sqldata:
