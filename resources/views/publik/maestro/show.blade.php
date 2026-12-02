@@ -5,6 +5,21 @@
 @php
     $shownWorks = $works->take(100);
     $initialWorks = 3;
+
+    // Tautan profil eksternal. Pakai ID langsung bila tersedia; jika tidak, cadangannya
+    // halaman SINTA (Scopus) atau pencarian penulis Google Scholar.
+    $scopusUrl = filled($lecturer->scopus_author_id)
+        ? 'https://www.scopus.com/authid/detail.uri?authorId='.$lecturer->scopus_author_id
+        : (filled($lecturer->sinta_id)
+            ? 'https://sinta.kemdiktisaintek.go.id/authors/profile/'.$lecturer->sinta_id.'?view=scopus'
+            : null);
+    $scholarUrl = filled($lecturer->scholar_id)
+        ? 'https://scholar.google.com/citations?user='.$lecturer->scholar_id.'&hl=id'
+        : 'https://scholar.google.com/citations?view_op=search_authors&hl=id&mauthors='.rawurlencode($lecturer->name.' Widyatama');
+    $indexCards = [
+        ['kind-scopus', 'Scopus', $lecturer->scopus_docs, $lecturer->scopus_citations, $scopusUrl],
+        ['kind-scholar', 'Google Scholar', $lecturer->gs_docs, $lecturer->gs_citations, $scholarUrl],
+    ];
 @endphp
 
 @push('head')
@@ -69,7 +84,7 @@
         </div>
     </div>
 
-    <div class="row row-cols-2 row-cols-lg-4 g-3 mt-1">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mt-1">
         @foreach (\App\Enums\WorkType::cases() as $kind)
             @php
                 $values = $stats['perYear'][$kind->value];
@@ -88,6 +103,29 @@
                         <div class="bar-years" aria-hidden="true">
                             @foreach ($years as $year)<span>{{ substr((string) $year, 2) }}</span>@endforeach
                         </div>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+
+        @foreach ($indexCards as [$indexClass, $indexLabel, $docs, $citations, $profileUrl])
+            <div class="col">
+                <div class="card stat-card h-100 {{ $indexClass }} {{ $profileUrl ? 'stat-card-link' : '' }}">
+                    <div class="card-body">
+                        <div class="fw-medium small">
+                            {{ $indexLabel }}
+                            @if ($profileUrl)<i class="bi bi-box-arrow-up-right ms-1" style="font-size: .7em;" aria-hidden="true"></i>@endif
+                        </div>
+                        <div class="fs-2 fw-bold lh-sm">{{ number_format($docs, 0, ',', '.') }}</div>
+                        <div class="small">dokumen</div>
+                        <div class="mt-2">
+                            <span class="fs-5 fw-bold">{{ number_format($citations, 0, ',', '.') }}</span>
+                            <span class="small">sitasi</span>
+                        </div>
+                        @if ($profileUrl)
+                            <a href="{{ $profileUrl }}" target="_blank" rel="noopener noreferrer"
+                               class="stretched-link" aria-label="Buka profil {{ $indexLabel }} {{ $lecturer->name }}"></a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -166,11 +204,8 @@
         </div>
     </div>
 
-    <x-riset-match :lecturer="$lecturer" />
-
 </div>
 
-<script src="{{ asset('js/riset-match.js') }}"></script>
 <script>
     (function () {
         var button = document.getElementById('works-toggle');

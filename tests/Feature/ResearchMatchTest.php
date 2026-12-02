@@ -165,12 +165,69 @@ class ResearchMatchTest extends TestCase
         $this->assertFalse(Cache::has(ResearchMatchService::CACHE_KEY));
     }
 
-    public function test_profil_memuat_kartu_riset_match(): void
+    public function test_profil_tidak_lagi_memuat_kartu_riset_match(): void
     {
         $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertDontSee('id="riset-match"', false)
+            ->assertDontSee('js/riset-match.js', false);
+    }
+
+    public function test_halaman_riset_match_terbuka_untuk_umum_tanpa_pilihan_dosen(): void
+    {
+        $this->get(route('riset-match'))->assertOk()
             ->assertSee('Riset Match')
-            ->assertSee(route('maestro.match', 'andi-wijaya'), false)
-            ->assertSee('js/riset-match.js', false);
+            ->assertSee('id="riset-match"', false)
+            ->assertSee(route('riset-match.cari'), false)
+            ->assertSee('js/riset-match.js', false)
+            ->assertDontSee('rm-lecturer', false)
+            ->assertDontSee('Pilih dosen');
+    }
+
+    /** @param  array<string, mixed>  $query */
+    private function cari(array $query = []): TestResponse
+    {
+        return $this->getJson(route('riset-match.cari', $query));
+    }
+
+    public function test_pencarian_umum_menyertakan_semua_dosen_publik_tanpa_dosen_pemilih(): void
+    {
+        $response = $this->cari(['topics' => ['blockchain']])->assertOk();
+
+        $slugs = array_column($response->json('results'), 'slug');
+        sort($slugs);
+        $this->assertSame(['andi-wijaya', 'budi-santoso', 'citra-lestari'], $slugs);
+        $this->assertSame('budi-santoso', $response->json('results.0.slug'));
+        $this->assertSame(100, $response->json('results.0.score'));
+        $this->assertSame([], $response->json('suggested'));
+        $this->assertSame([false, false, false], array_column($response->json('results'), 'collab'));
+    }
+
+    public function test_pencarian_umum_tanpa_topik_dan_kata_kunci_tidak_ada_hasil(): void
+    {
+        $this->cari()->assertOk()->assertJsonPath('count', 0)->assertJsonPath('results', []);
+        $this->assertContains('blockchain', $this->cari()->json('topics'));
+    }
+
+    public function test_pencarian_umum_bisa_memakai_kata_kunci_dan_filter(): void
+    {
+        $this->cari(['q' => 'beton'])->assertOk()->assertJsonPath('results.0.slug', 'citra-lestari')->assertJsonPath('count', 1);
+        $this->assertSame(['citra-lestari'], array_column($this->cari(['topics' => ['blockchain'], 'prodi' => 'Teknik Sipil'])->json('results'), 'slug'));
+        $this->assertSame(['citra-lestari'], array_column($this->cari(['topics' => ['blockchain'], 'kind' => 'PKM'])->json('results'), 'slug'));
+    }
+
+    public function test_pencarian_umum_tidak_memuat_dosen_tidak_publik_maupun_nidn(): void
+    {
+        $this->budi->lecturerProfile->update(['is_public' => false]);
+
+        $response = $this->cari(['topics' => ['blockchain']])->assertOk();
+        $this->assertNotContains('budi-santoso', array_column($response->json('results'), 'slug'));
+        $this->assertStringNotContainsString('0011223344', $response->getContent());
+    }
+
+    public function test_pencarian_umum_menolak_input_tidak_valid(): void
+    {
+        $this->cari(['kind' => 'HKI'])->assertUnprocessable();
+        $this->cari(['q' => str_repeat('a', 101)])->assertUnprocessable();
     }
 
     public function test_hki_dan_buku_tidak_ikut_menentukan_kecocokan(): void

@@ -25,6 +25,8 @@ Route::get('/articles/{id}/download', [WorkController::class, 'download'])->wher
 Route::get('/maestro', [MaestroController::class, 'index'])->name('maestro.index');
 Route::get('/maestro/{slug}', [MaestroController::class, 'show'])->name('maestro.show');
 Route::get('/maestro/{slug}/match', [MaestroController::class, 'match'])->middleware('throttle:60,1')->name('maestro.match');
+Route::get('/riset-match', [MaestroController::class, 'matchPage'])->name('riset-match');
+Route::get('/riset-match/cari', [MaestroController::class, 'matchSearch'])->middleware('throttle:60,1')->name('riset-match.cari');
 
 require __DIR__.'/auth.php';
 

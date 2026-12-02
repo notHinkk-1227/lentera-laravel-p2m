@@ -19,7 +19,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navUtama">
             <ul class="navbar-nav site-nav-links">
-                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['search', ['search'], 'Pencarian']] as [$routeName, $match, $label])
+                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['search', ['search'], 'Pencarian'], ['riset-match', ['riset-match'], 'Riset Match']] as [$routeName, $match, $label])
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs(...$match)) active @endif" @if (request()->routeIs(...$match)) aria-current="page" @endif href="{{ route($routeName) }}">{{ $label }}</a>
                     </li>

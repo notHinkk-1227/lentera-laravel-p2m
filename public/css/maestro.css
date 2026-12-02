@@ -17,6 +17,12 @@
 [data-bs-theme="dark"] .kind-research { --kind-bg: rgba(124, 58, 237, .2); --kind-fg: #ddd6fe; --kind-bar: #a78bfa; }
 [data-bs-theme="dark"] .kind-hki { --kind-bg: rgba(217, 119, 6, .18); --kind-fg: #fde68a; --kind-bar: #fbbf24; }
 [data-bs-theme="dark"] .kind-buku { --kind-bg: rgba(5, 150, 105, .18); --kind-fg: #a7f3d0; --kind-bar: #34d399; }
+.kind-scopus { --kind-bg: #ffe4e6; --kind-fg: #9f1239; --kind-bar: #e11d48; }
+.kind-scholar { --kind-bg: #e0f2fe; --kind-fg: #075985; --kind-bar: #0284c7; }
+[data-bs-theme="dark"] .kind-scopus { --kind-bg: rgba(225, 29, 72, .18); --kind-fg: #fecdd3; --kind-bar: #fb7185; }
+[data-bs-theme="dark"] .kind-scholar { --kind-bg: rgba(2, 132, 199, .2); --kind-fg: #bae6fd; --kind-bar: #38bdf8; }
+.stat-card-link { transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card-link:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0, 0, 0, .25); }
 
 .stat-tile { border-radius: 1rem; padding: .5rem 1rem; text-align: center; background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); }
 .stat-tile-highlight { background: #fef3c7; color: #78350f; border-color: transparent; }

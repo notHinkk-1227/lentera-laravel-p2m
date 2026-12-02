@@ -1,7 +1,5 @@
-@props(['lecturer'])
-
 <div class="card mt-3 rm-card" id="riset-match"
-     data-endpoint="{{ route('maestro.match', $lecturer->slug) }}"
+     data-endpoint="{{ route('riset-match.cari') }}"
      data-profile-base="{{ url('/maestro') }}">
     <div class="card-body p-4">
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
@@ -34,10 +32,6 @@
                         <label class="rm-label" for="rm-prodi">Program studi</label>
                         <select id="rm-prodi" class="form-select form-select-sm"><option value="">Semua program studi</option></select>
                     </div>
-                </div>
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="rm-new">
-                    <label class="form-check-label small" for="rm-new">Sembunyikan yang sudah pernah berkolaborasi</label>
                 </div>
                 <button type="button" class="btn btn-link btn-sm p-0 text-body-secondary align-self-start" id="rm-reset">Atur ulang</button>
             </div>
