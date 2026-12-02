@@ -39,9 +39,14 @@ class HomeController extends Controller
                 'research' => $articlesByType[WorkType::Research->value] ?? 0,
                 'pkm' => $articlesByType[WorkType::Pkm->value] ?? 0,
                 'lecturers' => $this->maestro->countPublic(),
+<<<<<<< HEAD
                 'works' => array_sum($allByType),
                 'hki' => $allByType[WorkType::Hki->value] ?? 0,
                 'books' => $allByType[WorkType::Buku->value] ?? 0,
+=======
+                'hki' => $articlesByType[WorkType::Hki->value] ?? 0,
+                'books' => $articlesByType[WorkType::Buku->value] ?? 0,
+>>>>>>> c99af6e9db0da06727ab7edb3b881f599c8e753d
             ],
             'sdgs' => $this->sdgs->getAllWithPublishedCounts(),
             'popularDays' => self::POPULAR_DAYS,

@@ -98,7 +98,7 @@
         <div class="col-12 col-lg-8">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h6 fw-semibold mb-3">Karya ({{ $works->count() }})</h2>
+                    <h2 class="h6 fw-semibold mb-3">Karya penelitian dan PkM ({{ $works->count() }})</h2>
                     @forelse ($shownWorks as $work)
                         @if ($loop->index === $initialWorks)
                             <div id="works-more" hidden>
@@ -134,7 +134,7 @@
                             </div>
                         @endif
                     @empty
-                        <p class="text-body-secondary mb-0">Belum ada karya yang tercatat untuk dosen ini.</p>
+                        <p class="text-body-secondary mb-0">Belum ada karya penelitian atau PkM yang tercatat untuk dosen ini.</p>
                     @endforelse
 
                     @if ($shownWorks->count() > $initialWorks)

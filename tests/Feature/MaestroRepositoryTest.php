@@ -111,4 +111,24 @@ class MaestroRepositoryTest extends TestCase
 
         $this->assertArrayNotHasKey('nidn', $author->toArray());
     }
+
+    public function test_hki_dan_buku_dihitung_sebagai_angka_dan_tidak_masuk_daftar_karya(): void
+    {
+        $this->makeWork($this->andi, downloads: 4);
+        $this->articles->saveFromSinta(null, ['external_key' => 'HKI-1', 'type' => 'HKI', 'year' => 2026, 'title' => 'Hak Cipta Uji'], [$this->andi->id]);
+        $this->articles->saveFromSinta(null, ['external_key' => 'BUKU-1', 'type' => 'BUKU', 'year' => 2026, 'title' => 'Buku Ajar Uji'], [$this->andi->id]);
+
+        $stats = $this->articles->statsByAuthor($this->andi->id);
+        $this->assertSame(1, $stats['counts']['RESEARCH']);
+        $this->assertSame(1, $stats['counts']['HKI']);
+        $this->assertSame(1, $stats['counts']['BUKU']);
+        $this->assertSame(1, $stats['total']);
+        $this->assertSame(4, $stats['opened']);
+        $this->assertCount(1, $this->articles->findByAuthor($this->andi->id));
+
+        $row = collect($this->maestro->paginatePublic('andi')->items())->first();
+        $this->assertEquals(1, $row->works_count);
+        $this->assertEquals(1, $row->hki_count);
+        $this->assertEquals(1, $row->books_count);
+    }
 }

@@ -19,8 +19,14 @@ final class WorkRules
             'abstract' => ['nullable', 'string', 'max:10000'],
             'year' => ['required', 'integer', 'between:1990,'.((int) date('Y') + 1)],
             'type' => ['required', 'in:RESEARCH,PKM'],
+<<<<<<< HEAD
             'faculty_id' => ['required', 'integer', 'exists:faculties,id'],
             'study_program_id' => ['required', 'integer', 'exists:study_programs,id'],
+=======
+            'faculty_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:faculties,id'],
+            // Prodi wajib untuk penelitian dan PkM, satu-satunya jenis karya yang diinput admin.
+            'study_program_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:study_programs,id'],
+>>>>>>> c99af6e9db0da06727ab7edb3b881f599c8e753d
             'detail' => ['nullable', 'string', 'max:2000'],
             'venue' => ['nullable', 'string', 'max:255'],
             'venue_classification' => ['nullable', 'string', 'max:120'],

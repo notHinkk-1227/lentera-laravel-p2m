@@ -10,7 +10,7 @@
 @section('title', $article->title)
 
 @push('head')
-    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags((string) $article->abstract), 160) }}">
+    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags((string) ($article->abstract ?: $article->title)), 160) }}">
     <meta name="citation_title" content="{{ $article->title }}">
     @foreach ($authors as $author)
         <meta name="citation_author" content="{{ $author->name }}">

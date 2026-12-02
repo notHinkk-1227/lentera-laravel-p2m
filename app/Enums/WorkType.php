@@ -37,6 +37,28 @@ enum WorkType: string
         return $this === self::Research || $this === self::Pkm;
     }
 
+    /**
+     * Hanya penelitian dan PkM yang tampil sebagai karya di katalog dan punya halaman detail.
+     * HKI dan buku hanya dihitung jumlahnya per dosen.
+     */
+    public function hasDetailPage(): bool
+    {
+        return $this === self::Research || $this === self::Pkm;
+    }
+
+    /**
+     * Nilai jenis karya yang tampil di katalog.
+     *
+     * @return array<int, string>
+     */
+    public static function catalogValues(): array
+    {
+        return array_values(array_map(
+            fn (self $type): string => $type->value,
+            array_filter(self::cases(), fn (self $type): bool => $type->hasDetailPage()),
+        ));
+    }
+
     /** Nilai ekspor SINTA ("RISET") dan nilai kanonis dipetakan ke satu jenis; null bila tidak dikenal. */
     public static function fromSinta(?string $value): ?self
     {

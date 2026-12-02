@@ -28,8 +28,6 @@
                             <option value="">Semua jenis</option>
                             <option value="RESEARCH">Penelitian</option>
                             <option value="PKM">PkM</option>
-                            <option value="HKI">HKI</option>
-                            <option value="BUKU">Buku</option>
                         </select>
                     </div>
                     <div class="col-12">
