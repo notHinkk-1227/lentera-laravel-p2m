@@ -110,7 +110,12 @@
                             <span class="kind-tag me-1 kind-{{ strtolower($work->type->value) }}">{{ $work->type->label() }}</span>
                             <span class="small text-body-secondary">{{ $work->year }}</span>
                             <div class="fw-medium">
-                                <a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a>
+                                {{-- HKI dan buku hanya daftar di sini; halaman rincian hanya untuk penelitian dan PkM. --}}
+                                @if ($work->type->hasDetailPage())
+                                    <a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a>
+                                @else
+                                    {{ $work->title }}
+                                @endif
                             </div>
                             <div class="small text-body-secondary">
                                 {{ $work->detail }}@if ($work->roadmap_note) · Road map {{ \Illuminate\Support\Str::limit($work->roadmap_note, 70) }}@endif

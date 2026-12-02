@@ -18,10 +18,9 @@ final class WorkRules
             'title' => ['required', 'string', 'min:5', 'max:500'],
             'abstract' => ['nullable', 'string', 'max:10000'],
             'year' => ['required', 'integer', 'between:1990,'.((int) date('Y') + 1)],
-            'type' => ['required', 'in:RESEARCH,PKM,HKI,BUKU'],
-            'faculty_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:faculties,id'],
-            // Prodi wajib untuk penelitian dan PkM; HKI dan buku boleh tanpa prodi.
-            'study_program_id' => ['required_if:type,RESEARCH,PKM', 'nullable', 'integer', 'exists:study_programs,id'],
+            'type' => ['required', 'in:RESEARCH,PKM'],
+            'faculty_id' => ['required', 'integer', 'exists:faculties,id'],
+            'study_program_id' => ['required', 'integer', 'exists:study_programs,id'],
             'detail' => ['nullable', 'string', 'max:2000'],
             'venue' => ['nullable', 'string', 'max:255'],
             'venue_classification' => ['nullable', 'string', 'max:120'],
@@ -31,7 +30,7 @@ final class WorkRules
             'sdg_numbers' => ['nullable', 'array'],
             'sdg_numbers.*' => ['integer', 'between:1,17'],
 
-            'roadmap_topic_id' => ['exclude_unless:type,RESEARCH,PKM', 'nullable', 'integer'],
+            'roadmap_topic_id' => ['nullable', 'integer'],
             'theme_ids' => ['exclude_unless:type,RESEARCH', 'nullable', 'array'],
             'theme_ids.*' => ['integer'],
             'pkm_focus_area_ids' => ['exclude_unless:type,PKM', 'nullable', 'array'],

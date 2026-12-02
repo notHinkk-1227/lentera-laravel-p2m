@@ -63,6 +63,12 @@ Catatan data:
 
 File ekspor berisi data pribadi dosen (NIDN dan sejenisnya). Jangan menyimpannya di dalam repo.
 
+## Apa yang tampil di mana
+
+- **Katalog LENTERA, pencarian, beranda, dan halaman rincian karya**: hanya penelitian dan PkM.
+- **HKI dan buku**: hanya tampil sebagai daftar singkat di profil dosen (MAESTRO), tanpa halaman rincian dan tanpa tautan. Datanya masuk lewat impor SINTA (`lentera:import-karya`), tidak lewat panel admin.
+- **Panel admin** mengelola penelitian dan PkM saja.
+
 ## Menjaga kualitas data
 
 Satu tabel `works` menampung semua karya (penelitian, PkM, HKI, buku). Penulis disimpan sebagai identitas (`authors`); ia dosen bila punya profil di `lecturer_profiles`. Nama dicocokkan oleh `AuthorResolver`: alias yang sudah dikenal, nama persis (tanpa gelar), lalu dosen yang mirip (urutan terbalik, singkatan, nama tengah dihilangkan, salah ketik kecil). Bila ada lebih dari satu kandidat, nama ditolak dan tidak pernah ditebak.

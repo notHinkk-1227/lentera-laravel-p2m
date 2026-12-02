@@ -78,10 +78,19 @@ class Work extends Model
         });
     }
 
-    /** Satu-satunya syarat sebuah karya boleh tampil publik. */
+    /** Jenis karya yang punya halaman rincian dan masuk katalog (lihat WorkType::hasDetailPage). */
+    public const CATALOG_TYPES = ['RESEARCH', 'PKM'];
+
+    /** Syarat sebuah karya boleh tampil publik: berstatus terbit. */
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('works.status', WorkStatus::Published->value);
+    }
+
+    /** Karya terbit yang masuk katalog LENTERA (penelitian dan PkM); HKI dan buku tidak. */
+    public function scopeCatalog(Builder $query): Builder
+    {
+        return $query->published()->whereIn('works.type', self::CATALOG_TYPES);
     }
 
     public function studyProgram(): BelongsTo

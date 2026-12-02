@@ -46,7 +46,8 @@ class HomePageTest extends TestCase
     {
         $response = $this->get(route('home'))->assertOk();
 
-        $response->assertViewHas('stats', fn (array $stats): bool => $stats['articles'] === 2 && $stats['pkm'] === 1 && $stats['research'] === 0
+        $response->assertViewHas('stats', // Katalog hanya menghitung penelitian dan PkM; HKI dan buku hanya muncul di keterangan "dari SINTA".
+            fn (array $stats): bool => $stats['articles'] === 1 && $stats['pkm'] === 1 && $stats['research'] === 0
             && $stats['lecturers'] === 1 && $stats['works'] === 2 && $stats['hki'] === 1);
         $response->assertSee(route('lentera.index'), false)
             ->assertSee(route('maestro.index'), false)

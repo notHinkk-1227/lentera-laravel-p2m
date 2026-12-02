@@ -51,7 +51,7 @@ class WorkRepository
      */
     public function findPublished(array $filter = [], int $perPage = self::PAGE_SIZE): LengthAwarePaginator
     {
-        $query = Work::query()->published()->with(self::LIST_RELATIONS);
+        $query = Work::query()->catalog()->with(self::LIST_RELATIONS);
 
         $this->applyFilters($query, $filter);
 
@@ -66,7 +66,7 @@ class WorkRepository
 
     public function latestPublished(int $limit, ?WorkType $type = null): Collection
     {
-        return Work::query()->published()->with(self::LIST_RELATIONS)
+        return Work::query()->catalog()->with(self::LIST_RELATIONS)
             ->when($type !== null, fn (Builder $q) => $q->where('works.type', $type->value))
             ->orderByDesc('published_at')->orderByDesc('id')
             ->limit($limit)->get();
@@ -78,7 +78,7 @@ class WorkRepository
      */
     public function mostViewed(?WorkType $type, ?CarbonInterface $since, int $limit): Collection
     {
-        return Work::query()->published()
+        return Work::query()->catalog()
             ->joinSub(PageView::totals(PageViewSubject::Work, $since), 'pv', 'pv.subject_id', '=', 'works.id')
             ->select('works.*', 'pv.total_views')
             ->with(self::LIST_RELATIONS)
@@ -95,7 +95,7 @@ class WorkRepository
      */
     public function classificationByFaculty(?WorkType $type, ?CarbonInterface $since): \Illuminate\Support\Collection
     {
-        return Work::query()->published()
+        return Work::query()->catalog()
             ->join('study_programs', 'study_programs.id', '=', 'works.study_program_id')
             ->join('faculties', 'faculties.id', '=', 'study_programs.faculty_id')
             ->leftJoinSub(PageView::totals(PageViewSubject::Work, $since), 'pv', 'pv.subject_id', '=', 'works.id')
@@ -111,7 +111,7 @@ class WorkRepository
 
     public function mostDownloaded(int $limit): Collection
     {
-        return Work::query()->published()->with(self::LIST_RELATIONS)
+        return Work::query()->catalog()->with(self::LIST_RELATIONS)
             ->orderByDesc('download_count')->orderByDesc('published_at')
             ->limit($limit)->get();
     }
@@ -119,7 +119,7 @@ class WorkRepository
     /** null bila tidak ada atau belum terbit, supaya halaman memanggil abort(404) (FR-PUB-06). */
     public function findPublishedById(int $id): ?Work
     {
-        return Work::query()->published()->with(self::DETAIL_RELATIONS)->find($id);
+        return Work::query()->catalog()->with(self::DETAIL_RELATIONS)->find($id);
     }
 
     /**
@@ -129,14 +129,26 @@ class WorkRepository
      */
     public function countPublishedByType(): array
     {
-        return Work::query()->published()->select('type', DB::raw('COUNT(*) AS total'))
+        return Work::query()->catalog()->select('type', DB::raw('COUNT(*) AS total'))
             ->groupBy('type')->get()
             ->mapWithKeys(fn ($row): array => [$row->type->value => (int) $row->total])->all();
     }
 
+    /**
+     * Jumlah semua karya terbit per jenis, termasuk HKI dan buku (yang tidak masuk katalog). Dipakai untuk
+     * keterangan "tercatat dari SINTA" di beranda, bukan untuk daftar katalog.
+     *
+     * @return array<string, int>
+     */
+    public function countAllPublishedByType(): array
+    {
+        return Work::query()->published()->select('type', DB::raw('COUNT(*) AS total'))
+            ->groupBy('type')->pluck('total', 'type')->map(fn ($total): int => (int) $total)->all();
+    }
+
     public function countPublished(): int
     {
-        return Work::query()->published()->count();
+        return Work::query()->catalog()->count();
     }
 
     /** Kandidat "karya serupa": terbit, bukan karya itu sendiri, berbagi topik/SDG/prodi/kata kunci. */
@@ -145,7 +157,7 @@ class WorkRepository
         $sdgNumbers = $work->sdgs->pluck('number')->all();
         $keywords = $work->keywords->pluck('keyword')->all();
 
-        return Work::query()->published()
+        return Work::query()->catalog()
             ->with(['faculty', 'studyProgram', 'authors', 'sdgs', 'keywords', 'roadmapTopic.stream'])
             ->whereKeyNot($work->getKey())
             ->where(function (Builder $q) use ($work, $sdgNumbers, $keywords): void {
@@ -172,7 +184,7 @@ class WorkRepository
      */
     public function getPublishedYears(): array
     {
-        return Work::query()->published()->distinct()->orderByDesc('year')
+        return Work::query()->catalog()->distinct()->orderByDesc('year')
             ->pluck('year')->map(fn ($year): int => (int) $year)->all();
     }
 
@@ -190,7 +202,8 @@ class WorkRepository
      */
     public function paginateForAdmin(?WorkStatus $status = null, ?string $query = null, int $perPage = 20, array $filters = []): LengthAwarePaginator
     {
-        return Work::query()->with(['faculty', 'studyProgram'])
+        // Panel admin mengelola karya katalog (penelitian dan PkM); HKI dan buku hanya datang dari impor SINTA.
+        return Work::query()->with(['faculty', 'studyProgram'])->whereIn('works.type', Work::CATALOG_TYPES)
             ->when($status !== null, fn (Builder $q) => $q->where('works.status', $status->value))
             ->when(filled($filters['type'] ?? null), fn (Builder $q) => $q->where('works.type', (string) $filters['type']))
             ->when(filled($filters['faculty_id'] ?? null), fn (Builder $q) => $this->inFaculty($q, (int) $filters['faculty_id']))
@@ -204,7 +217,7 @@ class WorkRepository
     /** Karya riset yang sudah terbit, untuk pilihan "tindak lanjut riset" pada PkM. */
     public function getPublishedResearchOptions(?int $exceptId = null): Collection
     {
-        return Work::query()->published()->where('works.type', 'RESEARCH')
+        return Work::query()->catalog()->where('works.type', 'RESEARCH')
             ->when($exceptId !== null, fn (Builder $q) => $q->whereKeyNot($exceptId))
             ->orderBy('works.title')->get(['works.id', 'works.title']);
     }
@@ -271,7 +284,7 @@ class WorkRepository
     /** Tautan unduhan karya terbit; null bila tidak ada atau belum terbit (FR-PUB-06). */
     public function findDownloadInfo(int $id): ?Work
     {
-        return Work::query()->published()->select(['id', 'download_url'])->find($id);
+        return Work::query()->catalog()->select(['id', 'download_url'])->find($id);
     }
 
     public function incrementDownloadCount(int $id): void

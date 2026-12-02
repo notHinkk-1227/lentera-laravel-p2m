@@ -31,6 +31,7 @@ class HomeController extends Controller
     public function index(): View
     {
         $articlesByType = $this->articles->countPublishedByType();
+        $allByType = $this->articles->countAllPublishedByType();
 
         return view('publik.home', [
             'stats' => [
@@ -38,9 +39,9 @@ class HomeController extends Controller
                 'research' => $articlesByType[WorkType::Research->value] ?? 0,
                 'pkm' => $articlesByType[WorkType::Pkm->value] ?? 0,
                 'lecturers' => $this->maestro->countPublic(),
-                'works' => $this->articles->countPublished(),
-                'hki' => $articlesByType[WorkType::Hki->value] ?? 0,
-                'books' => $articlesByType[WorkType::Buku->value] ?? 0,
+                'works' => array_sum($allByType),
+                'hki' => $allByType[WorkType::Hki->value] ?? 0,
+                'books' => $allByType[WorkType::Buku->value] ?? 0,
             ],
             'sdgs' => $this->sdgs->getAllWithPublishedCounts(),
             'popularDays' => self::POPULAR_DAYS,

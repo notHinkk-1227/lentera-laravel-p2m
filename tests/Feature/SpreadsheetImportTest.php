@@ -223,7 +223,8 @@ class SpreadsheetImportTest extends TestCase
         $book = Work::query()->where('external_key', 'BUKU:978001')->firstOrFail();
         $this->assertSame(0, $book->authors()->count());
         $this->assertSame('Puji Muniarty, Verawaty, Syahril Hasan', $book->authors_text);
-        $this->get(route('articles.show', $book))->assertOk()->assertSee('Puji Muniarty, Verawaty, Syahril Hasan');
+        // HKI dan buku tidak punya halaman rincian.
+        $this->get(route('articles.show', $book))->assertNotFound();
 
         // Dosen yang belum terdata dibuat sebagai DOSEN tanpa profil dan dipakai ulang.
         $tamu = Author::query()->where('name', 'Tamu Dosen')->firstOrFail();

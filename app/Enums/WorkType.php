@@ -22,6 +22,15 @@ enum WorkType: string
         };
     }
 
+    /**
+     * Hanya penelitian dan PkM yang punya halaman rincian dan masuk katalog, pencarian, dan beranda.
+     * HKI dan buku hanya tampil sebagai daftar singkat di profil dosen (MAESTRO), tanpa halaman rincian.
+     */
+    public function hasDetailPage(): bool
+    {
+        return $this === self::Research || $this === self::Pkm;
+    }
+
     /** Hanya penelitian dan PkM yang punya topik roadmap. */
     public function hasRoadmap(): bool
     {

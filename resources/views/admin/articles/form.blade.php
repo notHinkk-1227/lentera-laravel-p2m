@@ -71,15 +71,11 @@
                 <label class="btn btn-outline-secondary" for="type-research">Penelitian</label>
                 <input type="radio" class="btn-check" name="type" id="type-pkm" value="PKM" @checked($type === 'PKM')>
                 <label class="btn btn-outline-secondary" for="type-pkm">PkM</label>
-                <input type="radio" class="btn-check" name="type" id="type-hki" value="HKI" @checked($type === 'HKI')>
-                <label class="btn btn-outline-secondary" for="type-hki">HKI</label>
-                <input type="radio" class="btn-check" name="type" id="type-buku" value="BUKU" @checked($type === 'BUKU')>
-                <label class="btn btn-outline-secondary" for="type-buku">Buku</label>
             </div>
         </div>
         <div class="col-md-6">
-            <label for="faculty_id" class="form-label">Fakultas <span class="text-body-secondary small">(wajib bersama prodi untuk penelitian dan PkM)</span></label>
-            <select id="faculty_id" name="faculty_id" class="form-select @error('faculty_id') is-invalid @enderror">
+            <label for="faculty_id" class="form-label">Fakultas</label>
+            <select id="faculty_id" name="faculty_id" class="form-select @error('faculty_id') is-invalid @enderror" required>
                 <option value="">Pilih fakultas…</option>
                 @foreach ($faculties as $f)
                     <option value="{{ $f->id }}" @selected((string) $v('faculty_id') === (string) $f->id)>{{ $f->name }}</option>
@@ -88,7 +84,7 @@
         </div>
         <div class="col-md-6">
             <label for="study_program_id" class="form-label">Program studi</label>
-            <select id="study_program_id" name="study_program_id" class="form-select @error('study_program_id') is-invalid @enderror">
+            <select id="study_program_id" name="study_program_id" class="form-select @error('study_program_id') is-invalid @enderror" required>
                 <option value="">Pilih program studi…</option>
                 @foreach ($programs as $p)
                     <option value="{{ $p->id }}" data-faculty="{{ $p->faculty_id }}" @selected((string) $v('study_program_id') === (string) $p->id)>{{ $p->name }}</option>
