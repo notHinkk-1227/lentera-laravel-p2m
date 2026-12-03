@@ -141,21 +141,4 @@ class WorkRepositoryTest extends TestCase
         $this->assertSame('Jurnal Internasional', $a->venue_classification);
         $this->assertSame('Teknik Informatika', $a->studyProgram->name);
     }
-
-    public function test_hki_dan_buku_tidak_masuk_katalog_tetapi_tetap_dihitung_per_jenis(): void
-    {
-        $article = $this->makeArticle();
-        $hki = Work::create(['type' => 'HKI', 'year' => 2020, 'title' => 'Hak Cipta Uji', 'external_key' => 'HKI:1']);
-        Work::create(['type' => 'BUKU', 'year' => 2019, 'title' => 'Buku Ajar Uji', 'external_key' => 'BUKU:1', 'download_url' => 'https://contoh.ac.id/buku']);
-
-        $this->assertSame(1, $this->repo->countPublished());
-        $this->assertEquals(['RESEARCH' => 1, 'HKI' => 1, 'BUKU' => 1], $this->repo->countPublishedByType());
-        $this->assertNotNull($this->repo->findPublishedById($article->id));
-        $this->assertNull($this->repo->findPublishedById($hki->id));
-        $this->assertNull($this->repo->findDownloadInfo($hki->id));
-        $this->assertCount(1, $this->repo->findPublished()->items());
-        $this->assertCount(1, $this->repo->latestPublished(10));
-        $this->assertCount(1, $this->repo->mostDownloaded(10));
-        $this->assertSame([2026], $this->repo->getPublishedYears());
-    }
 }

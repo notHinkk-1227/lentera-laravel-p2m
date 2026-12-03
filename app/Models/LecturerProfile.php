@@ -90,6 +90,22 @@ class LecturerProfile extends Model
         return (string) $this->author?->name;
     }
 
+    /** Tautan profil Google Scholar, disusun dari scholar_id; null bila belum terisi. */
+    public function getScholarUrlAttribute(): ?string
+    {
+        return filled($this->scholar_id)
+            ? 'https://scholar.google.com/citations?user='.rawurlencode((string) $this->scholar_id).'&hl=id'
+            : null;
+    }
+
+    /** Tautan profil Scopus, disusun dari scopus_author_id; null bila belum terisi. */
+    public function getScopusUrlAttribute(): ?string
+    {
+        return filled($this->scopus_author_id)
+            ? 'https://www.scopus.com/authid/detail.uri?authorId='.rawurlencode((string) $this->scopus_author_id)
+            : null;
+    }
+
     public function getInitialsAttribute(): string
     {
         return (string) $this->author?->initials;

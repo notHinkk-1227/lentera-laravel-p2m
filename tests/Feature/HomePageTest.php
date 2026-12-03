@@ -46,16 +46,9 @@ class HomePageTest extends TestCase
     {
         $response = $this->get(route('home'))->assertOk();
 
-<<<<<<< HEAD
         $response->assertViewHas('stats', // Katalog hanya menghitung penelitian dan PkM; HKI dan buku hanya muncul di keterangan "dari SINTA".
             fn (array $stats): bool => $stats['articles'] === 1 && $stats['pkm'] === 1 && $stats['research'] === 0
             && $stats['lecturers'] === 1 && $stats['works'] === 2 && $stats['hki'] === 1);
-=======
-        // HKI tidak dihitung sebagai karya katalog; ia hanya tampil sebagai angka terpisah.
-        $response->assertViewHas('stats', fn (array $stats): bool => $stats['articles'] === 1 && $stats['pkm'] === 1 && $stats['research'] === 0
-            && $stats['lecturers'] === 1 && $stats['hki'] === 1 && $stats['books'] === 0);
-        $response->assertSee('1 HKI');
->>>>>>> c99af6e9db0da06727ab7edb3b881f599c8e753d
         $response->assertSee(route('lentera.index'), false)
             ->assertSee(route('maestro.index'), false)
             ->assertSee(route('search', ['type' => 'PKM']), false);

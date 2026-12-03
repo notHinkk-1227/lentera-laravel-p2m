@@ -100,12 +100,7 @@ class WorkController extends Controller
     private function findOrFail(int $id): Work
     {
         $article = $this->articleRepository->findById($id);
-<<<<<<< HEAD
         // HKI dan buku tidak dikelola di sini; mereka hanya datang dari impor SINTA dan tampil di profil dosen.
-=======
-
-        // HKI dan buku tidak dikelola lewat form ini (masuk lewat impor dan hanya dihitung per dosen).
->>>>>>> c99af6e9db0da06727ab7edb3b881f599c8e753d
         abort_if($article === null || ! $article->type->hasDetailPage(), 404);
 
         return $article;

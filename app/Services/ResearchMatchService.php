@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  */
 class ResearchMatchService
 {
-    public const CACHE_KEY = 'riset-match.index.v3';
+    public const CACHE_KEY = 'riset-match.index.v2';
 
     private const CACHE_SECONDS = 3600;
 

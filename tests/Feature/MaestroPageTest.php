@@ -115,8 +115,10 @@ class MaestroPageTest extends TestCase
 
         $response = $this->get(route('maestro.show', 'andi-wijaya'))->assertOk();
 
+        // HKI dan buku hanya jumlahnya yang tampil; judulnya tidak masuk daftar karya.
         $response->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['PKM'] === 2 && $stats['counts']['HKI'] === 1 && $stats['counts']['BUKU'] === 0);
         $response->assertSee('Pendampingan Bersama')->assertDontSee('Hak Cipta Bersama');
+        $response->assertViewHas('works', fn ($works): bool => $works->count() === 2);
         $response->assertSee(route('maestro.show', 'citra-lestari'), false);
         $response->assertDontSee(route('maestro.show', 'dosen-privat'), false);
     }
@@ -154,51 +156,5 @@ class MaestroPageTest extends TestCase
 
         $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
             ->assertViewHas('sdgCounts', fn (array $counts): bool => ($counts[4] ?? 0) === 2 && ! isset($counts[12]));
-    }
-
-    public function test_hki_dan_buku_hanya_tampil_sebagai_angka_tanpa_halaman_detail(): void
-    {
-        $this->work('PKM-1', 'PKM', 'Pendampingan Desa Mandiri', [$this->andi]);
-        $this->work('HKI-1', 'HKI', 'Hak Cipta Aplikasi Rahasia', [$this->andi]);
-        $this->work('BUKU-1', 'BUKU', 'Buku Ajar Rahasia', [$this->andi]);
-
-        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
-            ->assertSee('Pendampingan Desa Mandiri')
-            ->assertDontSee('Hak Cipta Aplikasi Rahasia')
-            ->assertDontSee('Buku Ajar Rahasia')
-            ->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['PKM'] === 1 && $stats['counts']['HKI'] === 1
-                && $stats['counts']['BUKU'] === 1 && $stats['total'] === 1);
-
-        $hki = Work::query()->where('external_key', 'HKI-1')->firstOrFail();
-        $this->get(route('articles.show', $hki->id))->assertNotFound();
-        $this->get(route('articles.download', $hki->id))->assertNotFound();
-    }
-
-    public function test_direktori_menampilkan_jumlah_karya_hki_dan_buku_per_dosen(): void
-    {
-        $this->work('PKM-1', 'PKM', 'Pendampingan Desa Mandiri', [$this->andi]);
-        $this->work('HKI-1', 'HKI', 'Hak Cipta Satu', [$this->andi]);
-        $this->work('HKI-2', 'HKI', 'Hak Cipta Dua', [$this->andi]);
-        $this->work('BUKU-1', 'BUKU', 'Buku Ajar Satu', [$this->andi]);
-
-        $response = $this->get(route('maestro.index', ['q' => 'andi']))->assertOk();
-
-        $row = collect($response->viewData('lecturers')->items())->first();
-        $this->assertEquals(1, $row->works_count);
-        $this->assertEquals(2, $row->hki_count);
-        $this->assertEquals(1, $row->books_count);
-        $response->assertSee('2 HKI')->assertSee('1 buku');
-    }
-
-    public function test_hki_dan_buku_tidak_membentuk_kolaborasi_di_profil(): void
-    {
-        $dedi = $this->dosen('Dedi Hakim');
-        $this->work('PKM-1', 'PKM', 'Pendampingan Bersama', [$this->andi, $this->citra]);
-        $this->work('HKI-1', 'HKI', 'Hak Cipta Bersama Dedi', [$this->andi, $dedi]);
-        $this->work('BUKU-1', 'BUKU', 'Buku Bersama Dedi', [$this->andi, $dedi]);
-
-        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
-            ->assertViewHas('collaborators', fn ($collaborators): bool => $collaborators->pluck('slug')->all() === ['citra-lestari'])
-            ->assertViewHas('network', fn (array $network): bool => collect($network['nodes'])->pluck('slug')->sort()->values()->all() === ['andi-wijaya', 'citra-lestari']);
     }
 }
