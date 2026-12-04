@@ -334,11 +334,25 @@ class WorkRepository
         return range($current - 5, $current);
     }
 
-    /** Karya katalog (penelitian dan PkM) terbit satu penulis, terbaru dulu. HKI dan buku hanya dihitung di statsByAuthor(). */
+    /** Karya katalog (penelitian dan PkM) terbit satu penulis, terbaru dulu. HKI dan buku dihitung di statsByAuthor() dan diambil lewat findRecordsByAuthor(). */
     public function findByAuthor(int $authorId): Collection
     {
         return Work::query()->published()->catalog()
             ->with(['faculty', 'authors.lecturerProfile', 'sdgs', 'studyProgram', 'roadmapTopic.stream'])
+            ->whereHas('authors', fn (Builder $q) => $q->where('authors.id', $authorId))
+            ->orderByDesc('year')->orderBy('type')->orderBy('title')
+            ->get();
+    }
+
+    /**
+     * HKI dan buku terbit satu penulis, terbaru dulu. Keduanya tidak punya halaman detail dan tidak masuk
+     * katalog; hasil ini hanya dipakai untuk melengkapi daftar karya di profil dosen.
+     */
+    public function findRecordsByAuthor(int $authorId): Collection
+    {
+        return Work::query()->published()
+            ->whereIn('type', [WorkType::Hki->value, WorkType::Buku->value])
+            ->with(['authors.lecturerProfile'])
             ->whereHas('authors', fn (Builder $q) => $q->where('authors.id', $authorId))
             ->orderByDesc('year')->orderBy('type')->orderBy('title')
             ->get();

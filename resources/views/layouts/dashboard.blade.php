@@ -5,6 +5,7 @@
             ['route' => 'admin.articles.index', 'icon' => 'journal-text', 'label' => 'Karya', 'match' => ['admin.articles.index', 'admin.articles.edit']],
             ['route' => 'admin.articles.create', 'icon' => 'plus-circle', 'label' => 'Tambah karya', 'match' => ['admin.articles.create']],
             ['route' => 'admin.import.index', 'icon' => 'file-earmark-spreadsheet', 'label' => 'Impor massal', 'match' => ['admin.import.*']],
+            ['route' => 'admin.hki-buku.index', 'icon' => 'journal-bookmark', 'label' => 'Impor HKI & Buku', 'match' => ['admin.hki-buku.*']],
         ],
         'Data master' => [
             ['route' => 'admin.authors.index', 'icon' => 'people', 'label' => 'Penulis', 'match' => ['admin.authors.*']],

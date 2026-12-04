@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AuthorController as AdminAuthorController;
 use App\Http\Controllers\Admin\AuthorSearchController as AdminAuthorSearchController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FacultyController as AdminFacultyController;
+use App\Http\Controllers\Admin\HkiBukuImportController as AdminHkiBukuImportController;
 use App\Http\Controllers\Admin\ImportController as AdminImportController;
 use App\Http\Controllers\Admin\StudyProgramController as AdminStudyProgramController;
 use App\Http\Controllers\Admin\WorkController as AdminWorkController;
@@ -48,6 +49,13 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
     Route::post('import/preview', [AdminImportController::class, 'preview'])->name('import.preview');
     Route::post('import/commit', [AdminImportController::class, 'commit'])->name('import.commit');
     Route::post('import/cancel', [AdminImportController::class, 'cancel'])->name('import.cancel');
+
+    // Impor HKI dan buku dari ekspor SINTA (Book dan IPR)
+    Route::get('hki-buku', [AdminHkiBukuImportController::class, 'index'])->name('hki-buku.index');
+    Route::post('hki-buku/preview', [AdminHkiBukuImportController::class, 'preview'])->name('hki-buku.preview');
+    Route::post('hki-buku/commit', [AdminHkiBukuImportController::class, 'commit'])->name('hki-buku.commit');
+    Route::post('hki-buku/cancel', [AdminHkiBukuImportController::class, 'cancel'])->name('hki-buku.cancel');
+    Route::get('hki-buku/template/{jenis}', [AdminHkiBukuImportController::class, 'template'])->whereIn('jenis', ['buku', 'hki'])->name('hki-buku.template');
 
     // Data master: penulis, fakultas, prodi
     Route::get('authors/search', AdminAuthorSearchController::class)->name('authors.search');

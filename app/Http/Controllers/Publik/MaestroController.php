@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Enums\PageViewSubject;
 use App\Http\Controllers\Controller;
+use App\Models\Work;
 use App\Repositories\MaestroRepository;
 use App\Repositories\SdgRepository;
 use App\Repositories\StudyProgramRepository;
@@ -95,9 +96,16 @@ class MaestroController extends Controller
 
         $works = $this->works->findByAuthor($lecturer->id);
 
+        // Daftar karya di profil memuat penelitian, PkM, HKI, dan buku. Hanya penelitian dan PkM yang
+        // punya halaman detail; SDG dan jaringan kolaborasi tetap dihitung dari karya katalog.
+        $listing = $works->concat($this->works->findRecordsByAuthor($lecturer->id))
+            ->sort(fn (Work $a, Work $b): int => [$b->year, $a->type->value, $a->title] <=> [$a->year, $b->type->value, $b->title])
+            ->values();
+
         return view('publik.maestro.show', [
             'lecturer' => $lecturer,
             'works' => $works,
+            'listing' => $listing,
             'stats' => $this->works->statsByAuthor($lecturer->id),
             'years' => WorkRepository::statYears(),
             'collaborators' => $this->works->topCollaborators($lecturer->id),

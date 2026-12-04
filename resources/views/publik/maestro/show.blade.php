@@ -3,7 +3,7 @@
 @section('title', $lecturer->full_name)
 
 @php
-    $shownWorks = $works->take(100);
+    $shownWorks = $listing->take(100);
     $initialWorks = 3;
 @endphp
 
@@ -98,7 +98,7 @@
         <div class="col-12 col-lg-8">
             <div class="card">
                 <div class="card-body">
-                    <h2 class="h6 fw-semibold mb-3">Karya penelitian dan PkM ({{ $works->count() }})</h2>
+                    <h2 class="h6 fw-semibold mb-3">Daftar karya ({{ $listing->count() }})</h2>
                     @forelse ($shownWorks as $work)
                         @if ($loop->index === $initialWorks)
                             <div id="works-more" hidden>
@@ -110,10 +110,14 @@
                             <span class="kind-tag me-1 kind-{{ strtolower($work->type->value) }}">{{ $work->type->label() }}</span>
                             <span class="small text-body-secondary">{{ $work->year }}</span>
                             <div class="fw-medium">
-                                <a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a>
+                                @if ($work->type->hasDetailPage())
+                                    <a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a>
+                                @else
+                                    {{ $work->title }}
+                                @endif
                             </div>
                             <div class="small text-body-secondary">
-                                {{ $work->detail }}@if ($work->roadmap_note) · Road map {{ \Illuminate\Support\Str::limit($work->roadmap_note, 70) }}@endif
+                                {{ $work->type->hasDetailPage() ? $work->detail : \App\Support\WorkDetail::summary($work->detail) }}@if ($work->roadmap_note) · Road map {{ \Illuminate\Support\Str::limit($work->roadmap_note, 70) }}@endif
                             </div>
                             @php($others = $work->authors->where('id', '!=', $lecturer->id))
                             @if ($others->isNotEmpty())
@@ -129,7 +133,7 @@
                             </div>
                         @endif
                     @empty
-                        <p class="text-body-secondary mb-0">Belum ada karya penelitian atau PkM yang tercatat untuk dosen ini.</p>
+                        <p class="text-body-secondary mb-0">Belum ada karya yang tercatat untuk dosen ini.</p>
                     @endforelse
 
                     @if ($shownWorks->count() > $initialWorks)
@@ -138,8 +142,8 @@
                             Lihat {{ $shownWorks->count() - $initialWorks }} karya lainnya
                         </button>
                     @endif
-                    @if ($works->count() > $shownWorks->count())
-                        <p class="small text-body-secondary border-top pt-3 mt-3 mb-0">Menampilkan {{ $shownWorks->count() }} karya terbaru dari {{ $works->count() }}.</p>
+                    @if ($listing->count() > $shownWorks->count())
+                        <p class="small text-body-secondary border-top pt-3 mt-3 mb-0">Menampilkan {{ $shownWorks->count() }} karya terbaru dari {{ $listing->count() }}.</p>
                     @endif
                 </div>
             </div>

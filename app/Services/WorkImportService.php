@@ -60,8 +60,18 @@ class WorkImportService
      */
     public function plan(string $path): array
     {
-        $rows = $this->readRows($path);
+        return $this->planRows($this->readRows($path));
+    }
 
+    /**
+     * Rencana impor dari baris yang sudah dibaca (bentuk sama dengan hasil readRows()), sehingga
+     * sumber lain, mis. ekspor mentah SINTA lewat HkiBukuImportService, memakai aturan yang sama.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array{items: array<int, array<string, mixed>>, linked: int, missing_from_file: int, new_authors: array<string, int>, fuzzy: array<string, string>, ambiguous: array<string, int>, without_authors: int}
+     */
+    public function planRows(array $rows): array
+    {
         $sintaToAuthor = $this->authors->mapSintaToId();
         $byKey = [];
         $byIdentity = [];

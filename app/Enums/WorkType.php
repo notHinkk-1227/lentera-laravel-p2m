@@ -30,7 +30,7 @@ enum WorkType: string
 
     /**
      * Hanya penelitian dan PkM yang tampil sebagai karya di katalog dan punya halaman detail.
-     * HKI dan buku hanya dihitung jumlahnya per dosen.
+     * HKI dan buku hanya dihitung per dosen dan ditampilkan sebagai daftar di profil dosen (MAESTRO).
      */
     public function hasDetailPage(): bool
     {

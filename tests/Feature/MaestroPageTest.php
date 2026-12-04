@@ -116,9 +116,57 @@ class MaestroPageTest extends TestCase
         $response = $this->get(route('maestro.show', 'andi-wijaya'))->assertOk();
 
         $response->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['PKM'] === 2 && $stats['counts']['HKI'] === 1 && $stats['counts']['BUKU'] === 0);
-        $response->assertSee('Pendampingan Bersama')->assertDontSee('Hak Cipta Bersama');
+        $response->assertSee('Pendampingan Bersama')->assertSee('Hak Cipta Bersama');
         $response->assertSee(route('maestro.show', 'citra-lestari'), false);
         $response->assertDontSee(route('maestro.show', 'dosen-privat'), false);
+    }
+
+    public function test_daftar_karya_menggabungkan_semua_jenis_urut_tahun_terbaru(): void
+    {
+        $this->work('PKM-1', 'PKM', 'Pendampingan Desa', [$this->andi], 2025);
+        $this->work('HKI-1', 'HKI', 'Hak Cipta Aplikasi', [$this->andi], 2026);
+        $this->work('BUKU-1', 'BUKU', 'Buku Ajar Statistik', [$this->andi], 2024);
+        $this->work('HKI-2', 'HKI', 'Hak Cipta Milik Dosen Lain', [$this->citra], 2026);
+
+        $response = $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertSee('Daftar karya (3)', false)
+            ->assertSeeInOrder(['Hak Cipta Aplikasi', 'Pendampingan Desa', 'Buku Ajar Statistik'])
+            ->assertDontSee('Hak Cipta Milik Dosen Lain');
+
+        // 'works' tetap karya katalog saja (dipakai SDG), 'listing' memuat semua jenis.
+        $response->assertViewHas('works', fn ($works): bool => $works->count() === 1);
+        $response->assertViewHas('listing', fn ($listing): bool => $listing->count() === 3);
+    }
+
+    public function test_daftar_karya_menampilkan_rincian_hki_ringkas_sedangkan_data_tetap_lengkap(): void
+    {
+        $detail = 'Hak Cipta · Status: Terbit · Pemegang: Andi Wijaya · No. Registrasi: 001324745 · Tgl Registrasi: 2026-07-04'
+            .' · Tgl Pengajuan: 2026-07-04 · Tgl Diterima: 2026-07-05 · No. Publikasi: 001324746 · Tgl Publikasi: 2026-07-06';
+        (new WorkRepository)->saveFromSinta(
+            null,
+            ['external_key' => 'HKI-9', 'type' => 'HKI', 'year' => 2026, 'title' => 'HKI Rincian Lengkap', 'detail' => $detail],
+            [$this->andi->id],
+        );
+
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertSee('HKI Rincian Lengkap')
+            ->assertSee('Hak Cipta · Status: Terbit · Pemegang: Andi Wijaya · No. Registrasi: 001324745 · Tgl Registrasi: 2026-07-04')
+            ->assertDontSee('Tgl Pengajuan')
+            ->assertDontSee('Tgl Diterima')
+            ->assertDontSee('No. Publikasi')
+            ->assertDontSee('Tgl Publikasi');
+
+        $this->assertSame($detail, Work::query()->where('external_key', 'HKI-9')->value('detail'));
+    }
+
+    public function test_jaringan_kolaborasi_tetap_hanya_dari_penelitian_dan_pkm(): void
+    {
+        $this->work('HKI-1', 'HKI', 'Hak Cipta Bersama Citra', [$this->andi, $this->citra]);
+        $this->work('BUKU-1', 'BUKU', 'Buku Bersama Citra', [$this->andi, $this->citra]);
+
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertSee('Hak Cipta Bersama Citra')
+            ->assertViewHas('collaborators', fn ($collaborators): bool => $collaborators->isEmpty());
     }
 
     public function test_karya_yang_diimpor_sinta_dan_sudah_ada_di_katalog_tampil_sekali(): void
@@ -156,7 +204,7 @@ class MaestroPageTest extends TestCase
             ->assertViewHas('sdgCounts', fn (array $counts): bool => ($counts[4] ?? 0) === 2 && ! isset($counts[12]));
     }
 
-    public function test_hki_dan_buku_hanya_tampil_sebagai_angka_tanpa_halaman_detail(): void
+    public function test_hki_dan_buku_tampil_di_daftar_karya_tetapi_tanpa_halaman_detail(): void
     {
         $this->work('PKM-1', 'PKM', 'Pendampingan Desa Mandiri', [$this->andi]);
         $this->work('HKI-1', 'HKI', 'Hak Cipta Aplikasi Rahasia', [$this->andi]);
@@ -164,14 +212,17 @@ class MaestroPageTest extends TestCase
 
         $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
             ->assertSee('Pendampingan Desa Mandiri')
-            ->assertDontSee('Hak Cipta Aplikasi Rahasia')
-            ->assertDontSee('Buku Ajar Rahasia')
+            ->assertSee('Hak Cipta Aplikasi Rahasia')
+            ->assertSee('Buku Ajar Rahasia')
             ->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['PKM'] === 1 && $stats['counts']['HKI'] === 1
                 && $stats['counts']['BUKU'] === 1 && $stats['total'] === 1);
 
         $hki = Work::query()->where('external_key', 'HKI-1')->firstOrFail();
         $this->get(route('articles.show', $hki->id))->assertNotFound();
         $this->get(route('articles.download', $hki->id))->assertNotFound();
+
+        // Judul HKI di daftar profil bukan tautan ke halaman detail (yang memang tidak ada).
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertDontSee(route('articles.show', $hki->id), false);
     }
 
     public function test_direktori_menampilkan_jumlah_karya_hki_dan_buku_per_dosen(): void
