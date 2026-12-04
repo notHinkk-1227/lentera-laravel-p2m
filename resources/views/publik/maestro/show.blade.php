@@ -219,12 +219,8 @@
             </section>
         </div>
     </div>
-
-    <x-riset-match :lecturer="$lecturer" />
-
 </div>
 
-<script src="{{ asset('js/riset-match.js') }}"></script>
 <script>
     (function () {
         var button = document.getElementById('works-toggle');

@@ -19,7 +19,7 @@
         </button>
         <div class="collapse navbar-collapse" id="navUtama">
             <ul class="navbar-nav site-nav-links">
-                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['search', ['search'], 'Pencarian']] as [$routeName, $match, $label])
+                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['search', ['search'], 'Pencarian'], ['riset-match', ['riset-match', 'riset-match.*'], 'Riset Match']] as [$routeName, $match, $label])
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs(...$match)) active @endif" @if (request()->routeIs(...$match)) aria-current="page" @endif href="{{ route($routeName) }}">{{ $label }}</a>
                     </li>
@@ -64,7 +64,11 @@
 <footer class="border-top py-4 mt-5">
     <div class="container-fluid px-lg-5 small text-body-secondary d-flex flex-wrap justify-content-between gap-2">
         <span>&copy; {{ date('Y') }} Biro P2M Universitas Widyatama</span>
-        <span>LENTERA: Layanan Eksplorasi Penelitian, Teknologi &amp; Pengabdian</span>
+        @if (request()->routeIs('maestro.*'))
+            <span>MAESTRO: Mapping Academic Expertise, Scholar Track-record &amp; Research Output</span>
+        @else
+            <span>LENTERA: Layanan Eksplorasi Penelitian, Teknologi &amp; Pengabdian</span>
+        @endif
     </div>
 </footer>
 

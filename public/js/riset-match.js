@@ -1,4 +1,4 @@
-// Riset Match di profil dosen: mencari dosen yang cocok diajak berkolaborasi.
+// Riset Match: pencarian terbuka untuk umum, mencari dosen yang cocok diajak berkolaborasi.
 (function () {
     const root = document.getElementById('riset-match');
     if (!root) { return; }
@@ -21,7 +21,6 @@
         if ($('rm-q').value.trim()) { p.set('q', $('rm-q').value.trim()); }
         if ($('rm-kind').value) { p.set('kind', $('rm-kind').value); }
         if ($('rm-prodi').value) { p.set('prodi', $('rm-prodi').value); }
-        if ($('rm-new').checked) { p.set('new_only', '1'); }
         return p;
     }
 
@@ -122,10 +121,10 @@
     });
     $('rm-more').addEventListener('click', () => { state.all = !state.all; if (render.last) { render(render.last); } });
     $('rm-q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { state.all = false; load(); }, 300); });
-    ['rm-kind', 'rm-prodi', 'rm-new'].forEach((id) => $(id).addEventListener('change', () => { state.all = false; load(); }));
+    ['rm-kind', 'rm-prodi'].forEach((id) => $(id).addEventListener('change', () => { state.all = false; load(); }));
     $('rm-reset').addEventListener('click', () => {
         state.topics = []; state.all = false;
-        $('rm-q').value = ''; $('rm-kind').value = ''; $('rm-prodi').value = ''; $('rm-new').checked = false;
+        $('rm-q').value = ''; $('rm-kind').value = ''; $('rm-prodi').value = '';
         syncChips(); load();
     });
 

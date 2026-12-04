@@ -2,7 +2,7 @@
 
 Katalog karya penelitian dan pengabdian kepada masyarakat (PkM). Pengunjung bisa mencari dan membuka karya tanpa login. Admin mengelola karya satu per satu atau lewat impor massal, serta mengelola data penulis, fakultas, dan program studi. LENTERA tidak menyimpan berkas karya, hanya menaut ke situs asalnya.
 
-Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya, jaringan kolaborasi, dan Riset Match untuk mencari rekan kolaborasi.
+Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya, dan jaringan kolaborasi. Riset Match untuk mencari rekan kolaborasi punya halaman sendiri di `/riset-match` yang terbuka untuk umum.
 
 Dibangun dengan Laravel 13 dan Bootstrap. Aset tampilan ada langsung di `public/`, jadi tidak perlu Node.js atau proses build.
 
