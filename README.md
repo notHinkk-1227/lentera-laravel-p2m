@@ -36,7 +36,7 @@ php artisan lentera:ganti-password email@admin
 
 Semua data bisa diisi dengan dua cara, tanpa perantara pengembang:
 
-- **Input manual** untuk beberapa data: karya, buku & HKI, dosen (termasuk ID SINTA, Scopus, dan Scholar), serta angka statistik publikasi punya formulir sendiri di panel admin.
+- **Input manual** untuk beberapa data: karya, buku & HKI, dosen (ID SINTA, Scopus, dan Scholar, bio, foto, dan statistik indeks, berguna untuk dosen yang tidak ada di SINTA), serta angka statistik publikasi punya formulir sendiri di panel admin. Foto dosen unggahan disimpan di `storage` dan disajikan lewat `/foto-dosen/...`, jadi ikut bertahan di volume Docker.
 - **Impor massal** lewat menu Impor massal, satu tab per jenis: Karya, Buku & HKI, Dosen, Statistik, ID Scholar. Unduh template (Statistik memakai file ekspor SINTA apa adanya), isi, unggah, periksa pratinjau tiap baris, lalu konfirmasi. Tidak ada yang disimpan sebelum konfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan; pada impor dosen, nama yang hanya mirip penulis lama menunggu keputusan admin lewat kotak centang.
 
 Perintah di bawah tetap tersedia untuk impor besar atau terjadwal.

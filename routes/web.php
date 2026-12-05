@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\PublicationStatController as AdminPublicationStat
 use App\Http\Controllers\Admin\StudyProgramController as AdminStudyProgramController;
 use App\Http\Controllers\Admin\WorkController as AdminWorkController;
 use App\Http\Controllers\Publik\HomeController;
+use App\Http\Controllers\Publik\LecturerPhotoController;
 use App\Http\Controllers\Publik\LenteraController;
 use App\Http\Controllers\Publik\MaestroController;
 use App\Http\Controllers\Publik\SearchController;
@@ -20,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 // ---- Publik (tanpa login) -------------------------------------------------------
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/foto-dosen/{file}', [LecturerPhotoController::class, 'show'])->where('file', '[A-Za-z0-9.-]+')->name('foto-dosen');
 Route::get('/lentera', [LenteraController::class, 'index'])->name('lentera.index');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/articles/{id}', [WorkController::class, 'show'])->whereNumber('id')->name('articles.show');

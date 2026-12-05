@@ -175,6 +175,9 @@ class AuthorRepository
         $fields = array_intersect_key($data, array_flip([
             'study_program_id', 'title_prefix', 'title_suffix',
             'sinta_id', 'scholar_id', 'scopus_author_id', 'academic_rank', 'education',
+            'bio', 'photo_url',
+            'sinta_score_overall', 'sinta_score_3yr', 'scopus_docs', 'scopus_citations', 'scopus_h_index',
+            'gs_docs', 'gs_citations', 'gs_h_index', 'wos_docs', 'wos_citations', 'wos_h_index', 'garuda_docs',
         ]));
         if (! $profile->exists) {
             $profile->slug = $this->uniqueSlug($author->name);
