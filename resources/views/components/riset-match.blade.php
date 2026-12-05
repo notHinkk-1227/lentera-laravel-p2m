@@ -1,13 +1,16 @@
+@props(['heading' => true])
 <div class="card mt-3 rm-card" id="riset-match"
      data-endpoint="{{ route('riset-match.cari') }}"
      data-profile-base="{{ url('/maestro') }}">
     <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
-            <div>
-                <h2 class="h5 mb-1">Riset Match</h2>
-                <p class="small text-body-secondary mb-0">Temukan dosen yang cocok diajak berkolaborasi dari topik karya mereka.</p>
+        @if ($heading)
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <h2 class="h5 mb-1">Riset Match</h2>
+                    <p class="small text-body-secondary mb-0">Temukan dosen yang cocok diajak berkolaborasi dari topik karya mereka.</p>
+                </div>
             </div>
-        </div>
+        @endif
 
         <div class="rm-grid">
             <div class="rm-controls">

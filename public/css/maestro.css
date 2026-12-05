@@ -156,3 +156,20 @@
 .lc-metrics { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .85rem; }
 .lc-metrics span { display: inline-flex; align-items: center; gap: .35rem; padding: .15rem .6rem; border-radius: 999px; background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); color: var(--bs-secondary-color); font-size: .8rem; }
 @media (prefers-reduced-motion: reduce) { .lecturer-card { transition: none; } .lecturer-card:hover { transform: none; } }
+
+/* ===== Halaman Riset Match ===== */
+.rmx-hero { display: flex; align-items: center; gap: 1.1rem; padding: 1.4rem 1.5rem; border-radius: 1rem; color: #fff; background: linear-gradient(120deg, var(--hero-from, #1e2060), var(--hero-to, #383b86)); }
+.rmx-hero-icon { flex: 0 0 auto; display: inline-grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: rgba(255, 255, 255, .16); font-size: 1.5rem; }
+.rmx-title { font-size: 1.6rem; font-weight: 700; margin: 0 0 .25rem; }
+.rmx-lead { opacity: .92; max-width: 60ch; }
+.rmx-steps { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; margin: .9rem 0 0; padding: 0; }
+.rmx-steps li { display: flex; align-items: flex-start; gap: .65rem; padding: .7rem .9rem; border: 1px solid var(--bs-border-color); border-radius: .75rem; background: var(--bs-body-bg); font-size: .9rem; color: var(--bs-secondary-color); }
+.rmx-steps b { color: var(--bs-body-color); }
+.rmx-step-no { flex: 0 0 auto; display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--highlight); color: var(--on-highlight); font-size: .8rem; font-weight: 700; }
+.rmx .rm-card { border-radius: 1rem; margin-top: .9rem !important; }
+.rmx .rm-controls { background: var(--bs-tertiary-bg); border: 1px solid var(--bs-border-color); border-radius: .85rem; padding: 1rem; align-self: start; }
+.rmx .rm-item { border-radius: .85rem; background: var(--bs-body-bg); transition: border-color .15s ease, box-shadow .15s ease; }
+.rmx .rm-item:hover { border-color: var(--link); box-shadow: 0 .35rem .9rem rgba(0, 0, 0, .08); }
+.rmx .rm-score { border-radius: 999px; }
+@media (max-width: 575.98px) { .rmx-hero { padding: 1.1rem; } .rmx-title { font-size: 1.35rem; } }
+@media (prefers-reduced-motion: reduce) { .rmx .rm-item { transition: none; } }
