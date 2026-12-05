@@ -34,7 +34,12 @@ php artisan lentera:ganti-password email@admin
 
 ## Impor massal
 
-Admin mengunggah file `.xlsx` atau `.csv` di menu impor, memeriksa pratinjau tiap baris, lalu mengonfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan. Template tersedia di halaman impor.
+Semua data bisa diisi dengan dua cara, tanpa perantara pengembang:
+
+- **Input manual** untuk beberapa data: karya, buku & HKI, dosen (termasuk ID SINTA, Scopus, dan Scholar), serta angka statistik publikasi punya formulir sendiri di panel admin.
+- **Impor massal** lewat menu Impor massal, satu tab per jenis: Karya, Buku & HKI, Dosen, Statistik, ID Scholar. Unduh template (Statistik memakai file ekspor SINTA apa adanya), isi, unggah, periksa pratinjau tiap baris, lalu konfirmasi. Tidak ada yang disimpan sebelum konfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan; pada impor dosen, nama yang hanya mirip penulis lama menunggu keputusan admin lewat kotak centang.
+
+Perintah di bawah tetap tersedia untuk impor besar atau terjadwal.
 
 ## Memperbarui data SINTA
 

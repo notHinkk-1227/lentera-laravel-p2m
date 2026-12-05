@@ -7,24 +7,27 @@
     $items = array_values(array_filter($report->items, fn ($item) => $item['status'] !== 'ok'));
 @endphp
 
-<h1 class="h3 mb-1">Hasil impor</h1>
+<h1 class="h3 mb-1">Hasil impor: {{ $kind->label() }}</h1>
 <p class="text-body-secondary">File: {{ $fileName }}</p>
 
 <div class="alert alert-success">
-    <strong>{{ $report->ok() }} karya</strong> berhasil diimpor dan sudah tampil di situs publik.
-    @if ($report->duplicates() > 0) {{ $report->duplicates() }} duplikat dilewati.@endif
+    <strong>{{ $report->ok() }} {{ $kind->unit() }}</strong> berhasil diimpor.
+    @if ($report->duplicates() > 0) {{ $report->duplicates() }} baris dilewati.@endif
+    @if ($report->reviews() > 0) {{ $report->reviews() }} baris perlu diperiksa dan tidak disimpan.@endif
     @if ($report->errors() > 0) {{ $report->errors() }} baris bermasalah dilewati.@endif
 </div>
 
 <div class="d-flex gap-2 mb-4">
-    <a href="{{ route('admin.articles.index') }}" class="btn btn-lentera">Lihat daftar karya</a>
-    <a href="{{ route('admin.import.index') }}" class="btn btn-outline-secondary">Impor file lain</a>
+    <a href="{{ route($kind->resultRoute()) }}" class="btn btn-lentera">Lihat datanya</a>
+    <a href="{{ route('admin.import.index', ['jenis' => $kind->value]) }}" class="btn btn-outline-secondary">Impor file lain</a>
 </div>
+
+<x-import-report-notes :notes="$report->notes" />
 
 @if ($items === [])
     <p class="text-body-secondary">Semua baris berhasil diimpor.</p>
 @else
-    <h2 class="h5">Baris yang dilewati</h2>
-    <x-import-report-table :items="$items" />
+    <h2 class="h5">Baris yang dilewati atau perlu diperiksa</h2>
+    <x-import-report-table :items="$items" :row-heading="$kind === \App\Enums\ImportKind::Karya || $kind === \App\Enums\ImportKind::Scholar ? 'Baris' : 'No.'" :title-heading="$kind === \App\Enums\ImportKind::Karya ? 'Judul' : 'Data'" />
 @endif
 @endsection

@@ -212,6 +212,29 @@ class WorkRepository
             ->paginate($perPage);
     }
 
+    /**
+     * Daftar buku dan HKI untuk admin, terbaru dulu. Panel Karya hanya memuat penelitian dan PkM, jadi
+     * keduanya dikelola terpisah.
+     *
+     * @param  array{q?:?string, kind?:?string}  $filters
+     */
+    public function paginateBooksAndHkiForAdmin(array $filters = [], int $perPage = 20): LengthAwarePaginator
+    {
+        return Work::query()->with('authors')
+            ->whereIn('works.type', [WorkType::Buku->value, WorkType::Hki->value])
+            ->when(filled($filters['kind'] ?? null), fn (Builder $q) => $q->where('works.type', (string) $filters['kind']))
+            ->when(filled($filters['q'] ?? null), fn (Builder $q) => $q->whereRaw("works.title LIKE ? ESCAPE '\\'", [$this->likeContains((string) $filters['q'])]))
+            ->orderByDesc('works.created_date')->orderByDesc('works.id')
+            ->paginate($perPage);
+    }
+
+    public function findBookOrHkiById(int $id): ?Work
+    {
+        return Work::query()->with('authors')
+            ->whereIn('works.type', [WorkType::Buku->value, WorkType::Hki->value])
+            ->find($id);
+    }
+
     // ---- Pilihan untuk form admin -----------------------------------------------
 
     /** Karya riset yang sudah terbit, untuk pilihan "tindak lanjut riset" pada PkM. */

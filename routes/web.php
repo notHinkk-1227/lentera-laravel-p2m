@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Admin\AuthorController as AdminAuthorController;
 use App\Http\Controllers\Admin\AuthorSearchController as AdminAuthorSearchController;
+use App\Http\Controllers\Admin\BookHkiController as AdminBookHkiController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FacultyController as AdminFacultyController;
 use App\Http\Controllers\Admin\ImportController as AdminImportController;
+use App\Http\Controllers\Admin\PublicationStatController as AdminPublicationStatController;
 use App\Http\Controllers\Admin\StudyProgramController as AdminStudyProgramController;
 use App\Http\Controllers\Admin\WorkController as AdminWorkController;
 use App\Http\Controllers\Publik\HomeController;
@@ -42,9 +44,25 @@ Route::middleware(['auth', 'role:ADMIN'])->prefix('admin')->name('admin.')->grou
     Route::put('articles/{id}', [AdminWorkController::class, 'update'])->whereNumber('id')->name('articles.update');
     Route::delete('articles/{id}', [AdminWorkController::class, 'destroy'])->whereNumber('id')->name('articles.destroy');
 
-    // Impor massal dari Excel/CSV
+    // Buku dan HKI (input manual satu per satu; banyak sekaligus lewat impor massal)
+    Route::get('book-hki', [AdminBookHkiController::class, 'index'])->name('book-hki.index');
+    Route::get('book-hki/create', [AdminBookHkiController::class, 'create'])->name('book-hki.create');
+    Route::post('book-hki', [AdminBookHkiController::class, 'store'])->name('book-hki.store');
+    Route::get('book-hki/{id}/edit', [AdminBookHkiController::class, 'edit'])->whereNumber('id')->name('book-hki.edit');
+    Route::put('book-hki/{id}', [AdminBookHkiController::class, 'update'])->whereNumber('id')->name('book-hki.update');
+    Route::delete('book-hki/{id}', [AdminBookHkiController::class, 'destroy'])->whereNumber('id')->name('book-hki.destroy');
+
+    // Statistik publikasi universitas
+    Route::get('publication-stats', [AdminPublicationStatController::class, 'index'])->name('publication-stats.index');
+    Route::get('publication-stats/create', [AdminPublicationStatController::class, 'create'])->name('publication-stats.create');
+    Route::post('publication-stats', [AdminPublicationStatController::class, 'store'])->name('publication-stats.store');
+    Route::get('publication-stats/{id}/edit', [AdminPublicationStatController::class, 'edit'])->whereNumber('id')->name('publication-stats.edit');
+    Route::put('publication-stats/{id}', [AdminPublicationStatController::class, 'update'])->whereNumber('id')->name('publication-stats.update');
+    Route::delete('publication-stats/{id}', [AdminPublicationStatController::class, 'destroy'])->whereNumber('id')->name('publication-stats.destroy');
+
+    // Impor massal dari Excel/CSV (karya, buku & HKI, dosen, statistik, ID Scholar)
     Route::get('import', [AdminImportController::class, 'index'])->name('import.index');
-    Route::get('import/template', [AdminImportController::class, 'template'])->name('import.template');
+    Route::get('import/template/{kind?}', [AdminImportController::class, 'template'])->name('import.template');
     Route::post('import/preview', [AdminImportController::class, 'preview'])->name('import.preview');
     Route::post('import/commit', [AdminImportController::class, 'commit'])->name('import.commit');
     Route::post('import/cancel', [AdminImportController::class, 'cancel'])->name('import.cancel');

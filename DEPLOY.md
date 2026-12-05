@@ -145,9 +145,9 @@ Database production dimulai **kosong**. Data uji di laptop pengembang tidak ikut
 
 1. Login sebagai admin.
 2. Tambah karya satu per satu lewat menu karya, atau gunakan **menu Impor** untuk unggah massal.
-3. Impor massal: unduh template di halaman impor (`template-data-karya.xlsx`), isi, unggah file `.xlsx` atau `.csv`, periksa pratinjau tiap baris, lalu konfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan. Batas ukuran file unggahan 5 MB (maksimal 2000 baris).
+3. Impor massal: pilih tab jenis datanya di halaman impor (Karya, Buku & HKI, Dosen, Statistik, ID Scholar), unduh template, isi, unggah, periksa pratinjau tiap baris, lalu konfirmasi. Dosen, buku & HKI, statistik, dan ID Scholar juga bisa diisi satu per satu lewat formulir masing-masing. Baris yang bermasalah atau duplikat dilewati dan dilaporkan. Batas ukuran file unggahan 5 MB (maksimal 2000 baris).
 
-### B. Impor data SINTA lewat perintah (dosen, karya, statistik)
+### B. Impor data SINTA lewat perintah (alternatif untuk impor besar atau terjadwal)
 
 Untuk Excel ekspor SINTA yang sudah dirapikan (`Data Dosen.xlsx`, `Data BUKU & HKI.xlsx`, dan folder ekspor publikasi Scopus/Google/WOS); format JSON lama (`export-lecturers.json`, `export-works.json`) juga masih didukung. **Urutannya: dosen, lalu karya, lalu statistik.** Tanpa `--apply`, perintah hanya menampilkan rencana dan tidak menyimpan apa pun, jadi selalu jalankan tanpa `--apply` dulu. Sesudah impor, jalankan `php artisan lentera:audit-data` untuk memeriksa penulis ganda atau tidak tersambung.
 

@@ -4,6 +4,8 @@
             ['route' => 'admin.dashboard', 'icon' => 'speedometer2', 'label' => 'Dasbor', 'match' => ['admin.dashboard']],
             ['route' => 'admin.articles.index', 'icon' => 'journal-text', 'label' => 'Karya', 'match' => ['admin.articles.index', 'admin.articles.edit']],
             ['route' => 'admin.articles.create', 'icon' => 'plus-circle', 'label' => 'Tambah karya', 'match' => ['admin.articles.create']],
+            ['route' => 'admin.book-hki.index', 'icon' => 'book', 'label' => 'Buku & HKI', 'match' => ['admin.book-hki.*']],
+            ['route' => 'admin.publication-stats.index', 'icon' => 'bar-chart', 'label' => 'Statistik publikasi', 'match' => ['admin.publication-stats.*']],
             ['route' => 'admin.import.index', 'icon' => 'file-earmark-spreadsheet', 'label' => 'Impor massal', 'match' => ['admin.import.*']],
         ],
         'Data master' => [

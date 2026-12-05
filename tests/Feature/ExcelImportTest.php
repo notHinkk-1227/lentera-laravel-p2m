@@ -203,7 +203,7 @@ class ExcelImportTest extends TestCase
     public function test_halaman_impor_dan_unduh_template(): void
     {
         $this->actingAs($this->admin)->get(route('admin.import.index'))
-            ->assertOk()->assertSee('Impor massal karya')->assertSee('Unduh template');
+            ->assertOk()->assertSee('Impor massal')->assertSee('Karya (Penelitian & PkM)')->assertSee('Unduh template');
 
         $this->actingAs($this->admin)->get(route('admin.import.template'))
             ->assertOk()->assertDownload('template-data-karya-lentera.xlsx');
