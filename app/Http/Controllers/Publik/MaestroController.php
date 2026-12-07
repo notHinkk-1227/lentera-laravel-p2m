@@ -51,19 +51,42 @@ class MaestroController extends Controller
     /** Riset Match: dosen yang cocok diajak berkolaborasi dengan dosen ini. */
     public function match(Request $request, string $slug): JsonResponse
     {
-        $filters = $request->validate([
-            'topics' => ['nullable', 'array', 'max:50'],
-            'topics.*' => ['string', 'max:40'],
-            'q' => ['nullable', 'string', 'max:100'],
-            'kind' => ['nullable', 'in:PKM,RESEARCH'],
-            'prodi' => ['nullable', 'string', 'max:150'],
-            'new_only' => ['nullable', 'boolean'],
-        ]);
+        $filters = $request->validate($this->matchRules() + ['new_only' => ['nullable', 'boolean']]);
 
         $result = $this->researchMatch->search($slug, $filters);
         abort_if($result === null, 404);
 
         return response()->json($result);
+    }
+
+    /** Halaman Riset Match untuk umum: pilih topik atau kata kunci, lalu lihat dosen yang cocok. */
+    public function matchPage(): View
+    {
+        return view('publik.riset-match');
+    }
+
+    /** Pencarian Riset Match untuk umum (JSON), tanpa memilih dosen. */
+    public function matchSearch(Request $request): JsonResponse
+    {
+        $filters = $request->validate($this->matchRules());
+
+        return response()->json($this->researchMatch->search(null, $filters));
+    }
+
+    /**
+     * Aturan filter Riset Match yang dipakai bersama oleh pencarian per dosen dan pencarian umum.
+     *
+     * @return array<string, array<int, string>>
+     */
+    private function matchRules(): array
+    {
+        return [
+            'topics' => ['nullable', 'array', 'max:50'],
+            'topics.*' => ['string', 'max:40'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'kind' => ['nullable', 'in:PKM,RESEARCH'],
+            'prodi' => ['nullable', 'string', 'max:150'],
+        ];
     }
 
     public function show(Request $request, string $slug): View

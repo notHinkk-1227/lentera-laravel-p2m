@@ -83,24 +83,22 @@
     <div class="row row-cols-1 row-cols-md-2 g-3">
         @forelse ($lecturers as $lecturer)
             <div class="col">
-                <a href="{{ route('maestro.show', $lecturer->slug) }}" class="card h-100 article-card text-decoration-none text-body">
+                <a href="{{ route('maestro.show', $lecturer->slug) }}" class="card h-100 article-card lecturer-card text-decoration-none text-body">
                     <div class="card-body">
                         <div class="d-flex align-items-start gap-3">
                             <x-lecturer-avatar :lecturer="$lecturer" />
-                            <div class="flex-grow-1">
-                                <div class="fw-semibold">{{ $lecturer->full_name }}</div>
+                            <div class="flex-grow-1" style="min-width: 0;">
+                                <div class="fw-semibold lc-name">{{ $lecturer->full_name }}</div>
                                 <div class="small text-body-secondary">
                                     {{ collect([$lecturer->academic_rank, $lecturer->studyProgram?->name])->filter()->implode(' · ') ?: 'Data jabatan dan prodi belum tersedia' }}
                                 </div>
                             </div>
-                            <span class="badge badge-highlight flex-shrink-0">H-Index {{ $lecturer->scopus_h_index }}</span>
+                            <span class="lc-h" title="H-index Scopus"><b>{{ $lecturer->scopus_h_index }}</b><small>H-index</small></span>
                         </div>
-                        <div class="mt-3 small text-body-secondary d-flex flex-wrap column-gap-3">
-                            <span><i class="bi bi-file-earmark-text me-1"></i>{{ $lecturer->scopus_docs }} dokumen Scopus</span>
-                            <span><i class="bi bi-quote me-1"></i>{{ $lecturer->scopus_citations }} sitasi</span>
-                            <span><i class="bi bi-journal-text me-1"></i>{{ $lecturer->works_count }} karya</span>
-                            <span><i class="bi bi-award me-1"></i>{{ $lecturer->hki_count }} HKI</span>
-                            <span><i class="bi bi-book me-1"></i>{{ $lecturer->books_count }} buku</span>
+                        <div class="lc-metrics">
+                            <span title="Dokumen Scopus"><i class="bi bi-journal-check" aria-hidden="true"></i>{{ $lecturer->scopus_docs }} dokumen</span>
+                            <span title="Sitasi Scopus"><i class="bi bi-quote" aria-hidden="true"></i>{{ $lecturer->scopus_citations }} sitasi</span>
+                            <span title="Penelitian dan PkM"><i class="bi bi-journal-text" aria-hidden="true"></i>{{ $lecturer->works_count }} karya</span>
                         </div>
                     </div>
                 </a>

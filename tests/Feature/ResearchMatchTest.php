@@ -47,6 +47,9 @@ class ResearchMatchTest extends TestCase
         $this->work('B-2', 'RESEARCH', 'Blockchain Kesehatan', [$this->budi]);
         $this->work('C-1', 'PKM', 'Aplikasi Blockchain', [$this->citra]);
         $this->work('C-2', 'RESEARCH', 'Beton Ringan', [$this->citra]);
+        // HKI dan buku tidak ikut dicocokkan: hanya penelitian dan PkM yang menjadi dasar kecocokan.
+        $this->work('C-3', 'HKI', 'Hak Cipta Blockchain Ritel', [$this->andi, $this->budi]);
+        $this->work('BK-1', 'BUKU', 'Buku Blockchain Dasar', [$this->citra]);
         $this->work('AB-1', 'PKM', 'Literasi Keuangan Desa', [$this->andi, $this->budi]);
     }
 
@@ -64,6 +67,12 @@ class ResearchMatchTest extends TestCase
             ['external_key' => $key, 'type' => $kind, 'year' => 2025, 'title' => $title],
             array_map(fn (Author $author): int => $author->id, $authors),
         );
+    }
+
+    /** @param  array<string, mixed>  $query */
+    private function cari(array $query = []): TestResponse
+    {
+        return $this->getJson(route('riset-match.cari', $query));
     }
 
     /** @param  array<string, mixed>  $query */
@@ -98,6 +107,12 @@ class ResearchMatchTest extends TestCase
         $this->assertContains('blockchain', $response->json('topics'));
         $this->assertNotContains('desa', $response->json('topics'));
         $this->match(['q' => 'desa'])->assertOk()->assertJsonPath('count', 2);
+    }
+
+    public function test_jenis_hki_dan_buku_ditolak_sebagai_filter(): void
+    {
+        $this->match(['topics' => ['blockchain'], 'kind' => 'HKI'])->assertUnprocessable();
+        $this->match(['topics' => ['blockchain'], 'kind' => 'BUKU'])->assertUnprocessable();
     }
 
     public function test_tanpa_topik_dan_kata_kunci_tidak_ada_hasil(): void
@@ -135,8 +150,6 @@ class ResearchMatchTest extends TestCase
     public function test_input_tidak_valid_ditolak(): void
     {
         $this->match(['kind' => 'JURNAL'])->assertUnprocessable()->assertJsonValidationErrors('kind');
-        $this->match(['kind' => 'HKI'])->assertUnprocessable()->assertJsonValidationErrors('kind');
-        $this->match(['kind' => 'BUKU'])->assertUnprocessable()->assertJsonValidationErrors('kind');
         $this->match(['topics' => 'bukan-array'])->assertUnprocessable()->assertJsonValidationErrors('topics');
         $this->match(['q' => str_repeat('a', 101)])->assertUnprocessable()->assertJsonValidationErrors('q');
     }
@@ -165,20 +178,62 @@ class ResearchMatchTest extends TestCase
         $this->assertFalse(Cache::has(ResearchMatchService::CACHE_KEY));
     }
 
-    public function test_profil_memuat_kartu_riset_match(): void
+    public function test_profil_tidak_lagi_memuat_kartu_riset_match(): void
     {
         $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
-            ->assertSee('Riset Match')
-            ->assertSee(route('maestro.match', 'andi-wijaya'), false)
-            ->assertSee('js/riset-match.js', false);
+            ->assertDontSee('id="riset-match"', false)
+            ->assertDontSee('js/riset-match.js', false);
     }
 
-    public function test_hki_dan_buku_tidak_ikut_menentukan_kecocokan(): void
+    public function test_halaman_riset_match_terbuka_untuk_umum_tanpa_pilihan_dosen(): void
     {
-        $this->work('C-3', 'HKI', 'Hak Cipta Kecerdasan Buatan', [$this->citra]);
-        $this->work('C-4', 'BUKU', 'Buku Kecerdasan Buatan', [$this->budi]);
+        $this->get(route('riset-match'))->assertOk()
+            ->assertSee('Riset Match')
+            ->assertSee('id="riset-match"', false)
+            ->assertSee(route('riset-match.cari'), false)
+            ->assertSee('js/riset-match.js', false)
+            ->assertDontSee('rm-lecturer', false)
+            ->assertDontSee('Pilih dosen');
+    }
 
-        $this->match(['q' => 'kecerdasan'])->assertOk()->assertJsonPath('count', 0);
-        $this->assertNotContains('kecerdasan', $this->match()->json('topics'));
+    public function test_pencarian_umum_menyertakan_semua_dosen_publik_tanpa_dosen_pemilih(): void
+    {
+        $response = $this->cari(['topics' => ['blockchain']])->assertOk();
+
+        $slugs = array_column($response->json('results'), 'slug');
+        sort($slugs);
+        $this->assertSame(['andi-wijaya', 'budi-santoso', 'citra-lestari'], $slugs);
+        $this->assertSame('budi-santoso', $response->json('results.0.slug'));
+        $this->assertSame(100, $response->json('results.0.score'));
+        $this->assertSame([], $response->json('suggested'));
+        $this->assertSame([false, false, false], array_column($response->json('results'), 'collab'));
+    }
+
+    public function test_pencarian_umum_tanpa_topik_dan_kata_kunci_tidak_ada_hasil(): void
+    {
+        $this->cari()->assertOk()->assertJsonPath('count', 0)->assertJsonPath('results', []);
+        $this->assertContains('blockchain', $this->cari()->json('topics'));
+    }
+
+    public function test_pencarian_umum_bisa_memakai_kata_kunci_dan_filter(): void
+    {
+        $this->cari(['q' => 'beton'])->assertOk()->assertJsonPath('results.0.slug', 'citra-lestari')->assertJsonPath('count', 1);
+        $this->assertSame(['citra-lestari'], array_column($this->cari(['topics' => ['blockchain'], 'prodi' => 'Teknik Sipil'])->json('results'), 'slug'));
+        $this->assertSame(['citra-lestari'], array_column($this->cari(['topics' => ['blockchain'], 'kind' => 'PKM'])->json('results'), 'slug'));
+    }
+
+    public function test_pencarian_umum_tidak_memuat_dosen_tidak_publik_maupun_nidn(): void
+    {
+        $this->budi->lecturerProfile->update(['is_public' => false]);
+
+        $response = $this->cari(['topics' => ['blockchain']])->assertOk();
+        $this->assertNotContains('budi-santoso', array_column($response->json('results'), 'slug'));
+        $this->assertStringNotContainsString('0011223344', $response->getContent());
+    }
+
+    public function test_pencarian_umum_menolak_input_tidak_valid(): void
+    {
+        $this->cari(['kind' => 'HKI'])->assertUnprocessable();
+        $this->cari(['q' => str_repeat('a', 101)])->assertUnprocessable();
     }
 }

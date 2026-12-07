@@ -21,10 +21,6 @@ use InvalidArgumentException;
 /**
  * Satu karya (penelitian, PkM, HKI, atau buku). Satu-satunya tabel karya: tidak ada lagi
  * pemisahan "katalog" dan "SINTA".
- *
- * Hanya penelitian dan PkM yang tampil sebagai karya di katalog publik dan punya halaman detail
- * (scope catalog()). HKI dan buku disimpan di sini agar bisa dihitung per dosen, tetapi tidak
- * ditampilkan sebagai karya.
  */
 class Work extends Model
 {
@@ -91,17 +87,10 @@ class Work extends Model
         return $query->where('works.status', WorkStatus::Published->value);
     }
 
-<<<<<<< HEAD
     /** Karya terbit yang masuk katalog LENTERA (penelitian dan PkM); HKI dan buku tidak. */
     public function scopeCatalog(Builder $query): Builder
     {
         return $query->published()->whereIn('works.type', self::CATALOG_TYPES);
-=======
-    /** Karya yang tampil di katalog dan punya halaman detail: penelitian dan PkM, bukan HKI atau buku. */
-    public function scopeCatalog(Builder $query): Builder
-    {
-        return $query->whereIn('works.type', WorkType::catalogValues());
->>>>>>> c99af6e9db0da06727ab7edb3b881f599c8e753d
     }
 
     public function studyProgram(): BelongsTo

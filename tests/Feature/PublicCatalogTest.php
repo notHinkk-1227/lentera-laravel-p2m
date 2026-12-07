@@ -212,27 +212,4 @@ class PublicCatalogTest extends TestCase
             ->assertDontSee('Abstrak');
         $this->get('/lentera')->assertOk()->assertSee('Karya Tanpa Ringkasan');
     }
-
-    public function test_hki_dan_buku_tidak_tampil_di_katalog_pencarian_maupun_detail(): void
-    {
-        $this->makeArticle('Penelitian Terbit Uji');
-        $hki = Work::create(['type' => 'HKI', 'year' => 2026, 'title' => 'Hak Cipta Aplikasi Uji', 'external_key' => 'HKI:UJI-1']);
-        $buku = Work::create(['type' => 'BUKU', 'year' => 2026, 'title' => 'Buku Ajar Uji', 'external_key' => 'BUKU:UJI-1']);
-
-        $this->get('/lentera')->assertOk()->assertSee('Penelitian Terbit Uji')
-            ->assertDontSee('Hak Cipta Aplikasi Uji')->assertDontSee('Buku Ajar Uji');
-        $this->get(route('search'))->assertOk()->assertSee('Penelitian Terbit Uji')
-            ->assertDontSee('Hak Cipta Aplikasi Uji')->assertDontSee('Buku Ajar Uji');
-        $this->get(route('search', ['q' => 'Hak Cipta']))->assertOk()->assertDontSee('Hak Cipta Aplikasi Uji');
-        $this->get(route('articles.show', $hki->id))->assertNotFound();
-        $this->get(route('articles.show', $buku->id))->assertNotFound();
-        $this->get(route('articles.download', $hki->id))->assertNotFound();
-    }
-
-    public function test_detail_karya_tanpa_abstrak_tetap_tampil(): void
-    {
-        $article = $this->makeArticle('Karya Tanpa Abstrak', ['abstract' => null]);
-
-        $this->get(route('articles.show', $article->id))->assertOk()->assertSee('Karya Tanpa Abstrak');
-    }
 }

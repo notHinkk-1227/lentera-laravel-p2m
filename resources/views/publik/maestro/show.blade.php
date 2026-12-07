@@ -12,7 +12,21 @@
 @endpush
 
 @section('content')
-<div class="container-fluid px-lg-5 py-4">
+@php
+    $fmt = fn ($n): string => number_format((int) $n, 0, ',', '.');
+    $titleSuffix = $lecturer->title_suffix;
+    $nameWithPrefix = trim(($lecturer->title_prefix ? $lecturer->title_prefix.' ' : '').$lecturer->name);
+    // Sumber indeks sitasi. WOS hanya tampil bila dosen punya dokumen di sana.
+    $sources = [
+        ['class' => 'kind-scopus', 'icon' => 'bi-journal-check', 'label' => 'Scopus', 'h' => $lecturer->scopus_h_index, 'docs' => $lecturer->scopus_docs, 'citations' => $lecturer->scopus_citations, 'url' => $lecturer->scopus_url, 'showMissing' => false],
+        ['class' => 'kind-scholar', 'icon' => 'bi-mortarboard', 'label' => 'Google Scholar', 'h' => $lecturer->gs_h_index, 'docs' => $lecturer->gs_docs, 'citations' => $lecturer->gs_citations, 'url' => $lecturer->scholar_url, 'showMissing' => true],
+    ];
+    if ($lecturer->wos_docs > 0) {
+        $sources[] = ['class' => 'kind-wos', 'icon' => 'bi-globe2', 'label' => 'Web of Science', 'h' => $lecturer->wos_h_index, 'docs' => $lecturer->wos_docs, 'citations' => $lecturer->wos_citations, 'url' => null, 'showMissing' => false];
+    }
+    $kindIcons = ['RESEARCH' => 'bi-journal-text', 'PKM' => 'bi-people', 'HKI' => 'bi-award', 'BUKU' => 'bi-book'];
+@endphp
+<div class="container-fluid px-lg-5 py-4 pf">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{{ route('maestro.index') }}">MAESTRO</a></li>
@@ -20,41 +34,31 @@
         </ol>
     </nav>
 
-    <div class="card">
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap align-items-center gap-4">
+    {{-- Kepala profil --}}
+    <section class="card pf-hero" aria-labelledby="pf-name">
+        <div class="pf-hero-band" aria-hidden="true"></div>
+        <div class="card-body pf-hero-body">
+            <div class="pf-identity">
                 <x-lecturer-avatar :lecturer="$lecturer" large />
-                <div style="flex: 1 1 300px; min-width: 0;">
-                    <h1 class="h4 mb-1">{{ $lecturer->full_name }}</h1>
-                    <div class="text-body-secondary">{{ $lecturer->academic_rank ?? 'Jabatan fungsional belum tersedia' }}</div>
-                    <div class="small text-body-secondary">
-                        {{ collect([$lecturer->studyProgram?->name, $lecturer->education ? 'Pendidikan terakhir '.$lecturer->education : null])->filter()->implode(' · ') ?: 'Program studi belum tersedia' }}
-                    </div>
+                <div class="pf-identity-text">
+                    <h1 id="pf-name" class="pf-name">{{ $nameWithPrefix }}@if ($titleSuffix)<span class="pf-titles">, {{ $titleSuffix }}</span>@endif</h1>
+                    <ul class="pf-meta list-unstyled">
+                        <li><i class="bi bi-person-badge" aria-hidden="true"></i><span>{{ $lecturer->academic_rank ?? 'Jabatan fungsional belum tersedia' }}</span></li>
+                        <li><i class="bi bi-diagram-3" aria-hidden="true"></i><span>{{ $lecturer->studyProgram?->name ?? 'Program studi belum tersedia' }}@if ($lecturer->faculty)<span class="text-body-secondary"> &middot; {{ $lecturer->faculty->name }}</span>@endif</span></li>
+                        @if ($lecturer->education)
+                            <li><i class="bi bi-mortarboard" aria-hidden="true"></i><span>Pendidikan terakhir {{ $lecturer->education }}</span></li>
+                        @endif
+                        @if ($lecturer->sinta_id)
+                            <li><i class="bi bi-hash" aria-hidden="true"></i><span>SINTA ID {{ $lecturer->sinta_id }}</span></li>
+                        @endif
+                    </ul>
                 </div>
-                <div class="d-flex flex-wrap gap-2">
-                    <div class="stat-tile stat-tile-highlight">
-                        <div class="fs-4 fw-bold lh-1">{{ $lecturer->scopus_h_index }}</div><div class="small">H-Index Scopus</div>
-                    </div>
-                    <div class="stat-tile">
-                        <div class="fs-4 fw-bold lh-1">{{ $lecturer->gs_h_index }}</div><div class="small">H-Index Scholar</div>
-                    </div>
-                    <div class="stat-tile">
-                        <div class="fs-4 fw-bold lh-1">{{ $lecturer->sinta_score_overall !== null ? number_format($lecturer->sinta_score_overall, 0, ',', '.') : '-' }}</div>
-                        <div class="small">Skor SINTA</div>
-                    </div>
-                </div>
-            </div>
-            <div class="small text-body-secondary mt-3">
-                @if ($lecturer->sinta_id) SINTA ID {{ $lecturer->sinta_id }} · @endif
-                Scopus: {{ $lecturer->scopus_docs }} dokumen, {{ $lecturer->scopus_citations }} sitasi ·
-                Google Scholar: {{ $lecturer->gs_docs }} dokumen, {{ $lecturer->gs_citations }} sitasi ·
-                Web of Science: {{ $lecturer->wos_docs }} dokumen, {{ $lecturer->wos_citations }} sitasi
             </div>
             @if (filled($lecturer->bio))
                 <p class="abstract mt-3 mb-0">{{ $lecturer->bio }}</p>
             @endif
             @if ($sdgCounts !== [])
-                <div class="border-top mt-3 pt-3">
+                <div class="pf-sdg">
                     <div class="small fw-semibold mb-2">Perkiraan keselarasan SDG <span class="fw-normal text-body-secondary">(dari kata kunci judul karya)</span></div>
                     <div class="sdg-row">
                         @foreach ($sdgCounts as $number => $count)
@@ -67,27 +71,73 @@
                 </div>
             @endif
         </div>
-    </div>
+    </section>
 
-    <div class="row row-cols-2 row-cols-lg-4 g-3 mt-1">
+    {{-- Indeks dan sitasi: di atas empat kartu jumlah karya --}}
+    <section class="card pf-index mt-3" aria-labelledby="pf-index-title">
+        <div class="card-body">
+            <h2 id="pf-index-title" class="pf-section-title">Indeks &amp; sitasi</h2>
+            <div class="pf-index-grid">
+                @foreach ($sources as $source)
+                    @php
+                        $empty = $source['docs'] == 0 && $source['citations'] == 0 && $source['h'] == 0;
+                    @endphp
+                    <div class="pf-source {{ $source['class'] }}">
+                        <div class="pf-source-head"><i class="bi {{ $source['icon'] }}" aria-hidden="true"></i>{{ $source['label'] }}</div>
+                        @if ($empty)
+                            <div class="pf-source-empty">Belum ada data</div>
+                        @else
+                            <div class="pf-source-main"><span class="pf-big">{{ $fmt($source['h']) }}</span><span class="pf-big-label">H-index</span></div>
+                            <div class="pf-source-sub"><b>{{ $fmt($source['docs']) }}</b> dokumen<span aria-hidden="true"> &middot; </span><b>{{ $fmt($source['citations']) }}</b> sitasi</div>
+                        @endif
+                        @if ($source['url'])
+                            <a href="{{ $source['url'] }}" class="pf-source-link" target="_blank" rel="noopener noreferrer">Buka profil {{ $source['label'] }} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                        @elseif ($source['showMissing'])
+                            <span class="pf-source-missing">Tautan profil belum tersedia</span>
+                        @endif
+                    </div>
+                @endforeach
+                <div class="pf-source kind-sinta">
+                    <div class="pf-source-head"><i class="bi bi-bar-chart-line" aria-hidden="true"></i>Skor SINTA</div>
+                    @if ($lecturer->sinta_score_overall === null)
+                        <div class="pf-source-empty">Belum ada data</div>
+                    @else
+                        <div class="pf-source-main"><span class="pf-big">{{ number_format($lecturer->sinta_score_overall, 0, ',', '.') }}</span><span class="pf-big-label">keseluruhan</span></div>
+                        <div class="pf-source-sub"><b>{{ number_format((float) $lecturer->sinta_score_3yr, 0, ',', '.') }}</b> dalam 3 tahun terakhir</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- Jumlah karya per jenis --}}
+    <div class="pf-counts row row-cols-2 row-cols-lg-4 g-3 mt-0">
         @foreach (\App\Enums\WorkType::cases() as $kind)
             @php
                 $values = $stats['perYear'][$kind->value];
+                $total = $stats['counts'][$kind->value];
                 $max = max(max($values), 1);
             @endphp
             <div class="col">
-                <div class="card stat-card h-100 kind-{{ strtolower($kind->value) }}">
+                <div class="card pf-count kind-{{ strtolower($kind->value) }} h-100 @if ($total === 0) is-zero @endif">
                     <div class="card-body">
-                        <div class="fw-medium small">{{ $kind->label() }}</div>
-                        <div class="fs-2 fw-bold lh-sm">{{ $stats['counts'][$kind->value] }}</div>
-                        <div class="bars" aria-hidden="true">
-                            @foreach ($years as $year)
-                                <span title="{{ $year }}: {{ $values[$year] }}" style="height: {{ max(8, (int) round($values[$year] / $max * 100)) }}%; opacity: {{ $values[$year] > 0 ? 1 : 0.25 }};"></span>
-                            @endforeach
+                        <div class="pf-count-head">
+                            <span class="pf-count-icon"><i class="bi {{ $kindIcons[$kind->value] }}" aria-hidden="true"></i></span>
+                            <span class="pf-count-label">{{ $kind->label() }}</span>
                         </div>
-                        <div class="bar-years" aria-hidden="true">
-                            @foreach ($years as $year)<span>{{ substr((string) $year, 2) }}</span>@endforeach
-                        </div>
+                        <div class="pf-count-number">{{ $fmt($total) }}</div>
+                        @if ($total > 0)
+                            <div class="bars" aria-hidden="true">
+                                @foreach ($years as $year)
+                                    <span title="{{ $year }}: {{ $values[$year] }}" style="height: {{ max(8, (int) round($values[$year] / $max * 100)) }}%; opacity: {{ $values[$year] > 0 ? 1 : 0.25 }};"></span>
+                                @endforeach
+                            </div>
+                            <div class="bar-years" aria-hidden="true">
+                                @foreach ($years as $year)<span>{{ substr((string) $year, 2) }}</span>@endforeach
+                            </div>
+                        @else
+                            <div class="pf-count-none">Belum ada</div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -96,40 +146,39 @@
 
     <div class="row g-3 mt-1">
         <div class="col-12 col-lg-8">
-            <div class="card">
+            <section class="card h-100" aria-labelledby="pf-works-title">
                 <div class="card-body">
-                    <h2 class="h6 fw-semibold mb-3">Karya penelitian dan PkM ({{ $works->count() }})</h2>
+                    <h2 id="pf-works-title" class="pf-section-title">Karya penelitian dan PkM <span class="pf-section-count">{{ $works->count() }}</span></h2>
                     @forelse ($shownWorks as $work)
                         @if ($loop->index === $initialWorks)
                             <div id="works-more" hidden>
                         @endif
-                        <div class="py-3 border-top">
-                            @if ($work->relevance_score !== null)
-                                <span class="badge badge-highlight float-end ms-2" title="Skor relevansi terhadap road map">Relevansi {{ $work->relevance_score }}</span>
-                            @endif
-                            <span class="kind-tag me-1 kind-{{ strtolower($work->type->value) }}">{{ $work->type->label() }}</span>
-                            <span class="small text-body-secondary">{{ $work->year }}</span>
-                            <div class="fw-medium">
-                                {{-- HKI dan buku hanya daftar di sini; halaman rincian hanya untuk penelitian dan PkM. --}}
-                                @if ($work->type->hasDetailPage())
-                                    <a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a>
-                                @else
-                                    {{ $work->title }}
+                        <article class="pf-work">
+                            <div class="pf-work-year">{{ $work->year }}</div>
+                            <div class="pf-work-body">
+                                <div class="pf-work-tags">
+                                    <span class="kind-tag kind-{{ strtolower($work->type->value) }}">{{ $work->type->label() }}</span>
+                                    @if ($work->relevance_score !== null)
+                                        <span class="badge badge-highlight" title="Skor relevansi terhadap road map">Relevansi {{ $work->relevance_score }}</span>
+                                    @endif
+                                </div>
+                                <h3 class="pf-work-title"><a href="{{ route('articles.show', $work->id) }}">{{ $work->title }}</a></h3>
+                                @if ($work->detail || $work->roadmap_note)
+                                    <div class="pf-work-meta">{{ $work->detail }}@if ($work->roadmap_note) &middot; Road map {{ \Illuminate\Support\Str::limit($work->roadmap_note, 70) }}@endif</div>
+                                @endif
+                                @php
+                                    $others = $work->authors->where('id', '!=', $lecturer->id);
+                                @endphp
+                                @if ($others->isNotEmpty())
+                                    <div class="pf-work-meta name-list quiet-links">
+                                        <i class="bi bi-people" aria-hidden="true"></i>
+                                        @foreach ($others as $other)
+                                            <span>@if ($other->lecturerProfile?->is_public)<a href="{{ route('maestro.show', $other->lecturerProfile->slug) }}">{{ $other->name }}</a>@else{{ $other->name }}@endif</span>
+                                        @endforeach
+                                    </div>
                                 @endif
                             </div>
-                            <div class="small text-body-secondary">
-                                {{ $work->detail }}@if ($work->roadmap_note) · Road map {{ \Illuminate\Support\Str::limit($work->roadmap_note, 70) }}@endif
-                            </div>
-                            @php($others = $work->authors->where('id', '!=', $lecturer->id))
-                            @if ($others->isNotEmpty())
-                                <div class="small text-body-secondary name-list quiet-links">
-                                    Bersama:
-                                    @foreach ($others as $other)
-                                        <span>@if ($other->lecturerProfile?->is_public)<a href="{{ route('maestro.show', $other->lecturerProfile->slug) }}">{{ $other->name }}</a>@else{{ $other->name }}@endif</span>
-                                    @endforeach
-                                </div>
-                            @endif
-                        </div>
+                        </article>
                         @if ($loop->last && $shownWorks->count() > $initialWorks)
                             </div>
                         @endif
@@ -147,13 +196,13 @@
                         <p class="small text-body-secondary border-top pt-3 mt-3 mb-0">Menampilkan {{ $shownWorks->count() }} karya terbaru dari {{ $works->count() }}.</p>
                     @endif
                 </div>
-            </div>
+            </section>
         </div>
 
         <div class="col-12 col-lg-4">
-            <div class="card h-100">
+            <section class="card h-100" aria-labelledby="pf-network-title">
                 <div class="card-body">
-                    <h2 class="h6 fw-semibold mb-3">Jaringan kolaborasi</h2>
+                    <h2 id="pf-network-title" class="pf-section-title">Jaringan kolaborasi</h2>
                     @if (count($network['nodes']) > 1)
                         <div id="network" class="network" role="img" aria-label="Grafik jaringan kolaborasi" data-base="{{ url('/maestro') }}"></div>
                         <div class="mt-3">
@@ -167,15 +216,11 @@
                         <p class="text-body-secondary small mb-0">Belum ada karya bersama dengan dosen lain.</p>
                     @endif
                 </div>
-            </div>
+            </section>
         </div>
     </div>
-
-    <x-riset-match :lecturer="$lecturer" />
-
 </div>
 
-<script src="{{ asset('js/riset-match.js') }}"></script>
 <script>
     (function () {
         var button = document.getElementById('works-toggle');

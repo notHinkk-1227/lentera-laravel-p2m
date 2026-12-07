@@ -49,10 +49,11 @@
         @endforeach
     </div>
 
-    @if ($stats['hki'] + $stats['books'] > 0)
+    @if ($stats['works'] > 0)
         <p class="text-center text-body-secondary small mt-4 mb-0">
-            Dosen juga tercatat memiliki {{ number_format($stats['hki'], 0, ',', '.') }} HKI dan {{ number_format($stats['books'], 0, ',', '.') }} buku.
-            <a href="{{ route('maestro.index') }}">Lihat jumlahnya di profil dosen</a>
+            Juga tercatat dari SINTA: {{ number_format($stats['works'], 0, ',', '.') }} karya dosen, termasuk
+            {{ number_format($stats['hki'], 0, ',', '.') }} HKI dan {{ number_format($stats['books'], 0, ',', '.') }} buku.
+            <a href="{{ route('maestro.index') }}">Lihat di profil dosen</a>
         </p>
     @endif
 </section>

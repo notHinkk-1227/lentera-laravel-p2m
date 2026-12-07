@@ -218,7 +218,7 @@ class LecturerImportService
      */
     private function attributes(array $row, ?int $programId, string $slug): array
     {
-        return [
+        $attributes = [
             'sinta_id' => filled($row['sintaId'] ?? null) ? (string) $row['sintaId'] : null,
             'slug' => $slug,
             'name' => trim((string) $row['name']),
@@ -240,8 +240,15 @@ class LecturerImportService
             'wos_citations' => (int) ($row['wosCitations'] ?? 0),
             'wos_h_index' => (int) ($row['wosHIndex'] ?? 0),
             'garuda_docs' => (int) ($row['garudaDocs'] ?? 0),
-            'photo_url' => $row['photoUrl'] ?? null,
         ];
+
+        // Ekspor Excel SINTA tidak membawa foto. Foto hanya diubah bila file (JSON lama) menyertakannya,
+        // supaya foto yang diunggah admin tidak terhapus oleh impor ulang.
+        if (filled($row['photoUrl'] ?? null)) {
+            $attributes['photo_url'] = (string) $row['photoUrl'];
+        }
+
+        return $attributes;
     }
 
     /**

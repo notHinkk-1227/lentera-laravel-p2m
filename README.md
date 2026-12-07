@@ -2,7 +2,7 @@
 
 Katalog karya penelitian dan pengabdian kepada masyarakat (PkM). Pengunjung bisa mencari dan membuka karya tanpa login. Admin mengelola karya satu per satu atau lewat impor massal, serta mengelola data penulis, fakultas, dan program studi. LENTERA tidak menyimpan berkas karya, hanya menaut ke situs asalnya.
 
-Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya penelitian dan PkM, jaringan kolaborasi, dan Riset Match untuk mencari rekan kolaborasi. HKI dan buku hanya ditampilkan sebagai jumlah per dosen.
+Modul MAESTRO di `/maestro` menampilkan direktori dan profil dosen dari data SINTA: statistik indeks, karya, dan jaringan kolaborasi. Riset Match untuk mencari rekan kolaborasi punya halaman sendiri di `/riset-match` yang terbuka untuk umum.
 
 Dibangun dengan Laravel 13 dan Bootstrap. Aset tampilan ada langsung di `public/`, jadi tidak perlu Node.js atau proses build.
 
@@ -34,7 +34,12 @@ php artisan lentera:ganti-password email@admin
 
 ## Impor massal
 
-Admin mengunggah file `.xlsx` atau `.csv` di menu impor, memeriksa pratinjau tiap baris, lalu mengonfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan. Template tersedia di halaman impor.
+Semua data bisa diisi dengan dua cara, tanpa perantara pengembang:
+
+- **Input manual** untuk beberapa data: karya, buku & HKI, dosen (ID SINTA, Scopus, dan Scholar, bio, foto, dan statistik indeks, berguna untuk dosen yang tidak ada di SINTA), serta angka statistik publikasi punya formulir sendiri di panel admin. Foto dosen unggahan disimpan di `storage` dan disajikan lewat `/foto-dosen/...`, jadi ikut bertahan di volume Docker.
+- **Impor massal** lewat menu Impor massal, satu tab per jenis: Karya, Buku & HKI, Dosen, Statistik, ID Scholar. Unduh template (Statistik memakai file ekspor SINTA apa adanya), isi, unggah, periksa pratinjau tiap baris, lalu konfirmasi. Tidak ada yang disimpan sebelum konfirmasi. Baris yang bermasalah atau duplikat dilewati dan dilaporkan; pada impor dosen, nama yang hanya mirip penulis lama menunggu keputusan admin lewat kotak centang.
+
+Perintah di bawah tetap tersedia untuk impor besar atau terjadwal.
 
 ## Memperbarui data SINTA
 
@@ -49,7 +54,12 @@ php artisan lentera:import-karya "Data BUKU & HKI.xlsx" --apply
 
 # 3. Angka publikasi universitas per tahun (folder berisi export_scopus/google/wos_publication_TAHUN_*.xlsx)
 php artisan lentera:import-statistik "Rekap Data Maestro" --apply
+
+# 4. Tautan profil Google Scholar dosen: CSV dengan kolom sinta_id dan gs_url_atau_id (ID atau URL profil)
+php artisan lentera:import-scholar gs_ids.csv --apply
 ```
+
+`lentera:import-scholar` mencocokkan dosen lewat ID SINTA dan menyimpan ID Scholar-nya (`lecturer_profiles.scholar_id`, unik di database). Baris kosong, ID tidak valid, dosen tidak ditemukan, atau ID yang sudah dipakai dosen lain dilewati dan dilaporkan; ID yang akan diganti ditampilkan sebelum disimpan. Di profil dosen, kartu Scopus dan Google Scholar berada di atas empat kartu jumlah karya. Kartu Google Scholar memuat tombol ke profil Scholar dosen; tautan Scopus disusun dari `scopus_author_id`, yang belum punya impor, jadi kartu Scopus belum menampilkan tautan.
 
 Karya penelitian dan PkM tahun berjalan diisi lewat menu impor di panel admin (template Excel dari halaman impor).
 
@@ -66,12 +76,12 @@ File ekspor berisi data pribadi dosen (NIDN dan sejenisnya). Jangan menyimpannya
 ## Apa yang tampil di mana
 
 - **Katalog LENTERA, pencarian, beranda, dan halaman rincian karya**: hanya penelitian dan PkM.
-- **HKI dan buku**: hanya tampil sebagai daftar singkat di profil dosen (MAESTRO), tanpa halaman rincian dan tanpa tautan. Datanya masuk lewat impor SINTA (`lentera:import-karya`), tidak lewat panel admin.
+- **HKI dan buku**: hanya jumlahnya per dosen yang tampil di profil MAESTRO (empat kartu statistik: Penelitian, PkM, HKI, Buku). Judulnya tidak masuk daftar karya, tidak membentuk jaringan kolaborasi, tidak ikut Riset Match, dan tidak punya halaman rincian. Datanya masuk lewat impor SINTA (`lentera:import-karya`), tidak lewat panel admin.
 - **Panel admin** mengelola penelitian dan PkM saja.
 
 ## Menjaga kualitas data
 
-Satu tabel `works` menampung semua karya (penelitian, PkM, HKI, buku), tetapi hanya **penelitian dan PkM** yang diperlakukan sebagai karya katalog: tampil di `/lentera`, pencarian, profil dosen, jaringan kolaborasi, dan Riset Match, serta punya halaman detail (scope `Work::catalog()`, `WorkType::hasDetailPage()`). **HKI dan buku** hanya dihitung jumlahnya per dosen, tidak punya halaman detail, dan hanya masuk lewat impor SINTA (`lentera:import-karya`), bukan lewat form atau impor Excel admin. Penulis disimpan sebagai identitas (`authors`); ia dosen bila punya profil di `lecturer_profiles`. Nama dicocokkan oleh `AuthorResolver`: alias yang sudah dikenal, nama persis (tanpa gelar), lalu dosen yang mirip (urutan terbalik, singkatan, nama tengah dihilangkan, salah ketik kecil). Bila ada lebih dari satu kandidat, nama ditolak dan tidak pernah ditebak.
+Satu tabel `works` menampung semua karya (penelitian, PkM, HKI, buku). Penulis disimpan sebagai identitas (`authors`); ia dosen bila punya profil di `lecturer_profiles`. Nama dicocokkan oleh `AuthorResolver`: alias yang sudah dikenal, nama persis (tanpa gelar), lalu dosen yang mirip (urutan terbalik, singkatan, nama tengah dihilangkan, salah ketik kecil). Bila ada lebih dari satu kandidat, nama ditolak dan tidak pernah ditebak.
 
 ```sh
 php artisan lentera:audit-data               # laporkan penulis hantu, karya tanpa penulis/prodi, nama kembar
