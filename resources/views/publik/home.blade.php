@@ -1,10 +1,10 @@
 @php
     $hero = \App\Support\CoverImage::hero('teknik');
     $browse = [
-        ['route' => route('lentera.index'), 'icon' => 'journal-bookmark', 'accent' => 'brand', 'title' => 'Katalog LENTERA', 'count' => $stats['articles'], 'text' => 'Karya penelitian dan pengabdian yang dikelola Biro P2M.'],
-        ['route' => route('maestro.index'), 'icon' => 'people', 'accent' => 'accent', 'title' => 'Dosen MAESTRO', 'count' => $stats['lecturers'], 'text' => 'Profil dosen, jaringan kolaborasi, dan rekan riset yang cocok.'],
-        ['route' => route('search', ['type' => 'RESEARCH']), 'icon' => 'search', 'accent' => 'brand', 'title' => 'Penelitian', 'count' => $stats['research'], 'text' => 'Publikasi dan hasil penelitian di katalog.'],
-        ['route' => route('search', ['type' => 'PKM']), 'icon' => 'heart-pulse', 'accent' => 'accent', 'title' => 'Pengabdian (PkM)', 'count' => $stats['pkm'], 'text' => 'Kegiatan pengabdian kepada masyarakat di katalog.'],
+        ['route' => route('lentera.index'), 'icon' => 'journal-bookmark', 'accent' => 'brand', 'title' => 'Katalog LENTERA', 'count' => $stats['articles'], 'text' => 'Layanan Eksplorasi Penelitian, Teknologi & Pengabdian: cari karya penelitian dan pengabdian yang dikelola Biro P2M.'],
+        ['route' => route('maestro.index'), 'icon' => 'people', 'accent' => 'accent', 'title' => 'Dosen MAESTRO', 'count' => $stats['lecturers'], 'text' => 'Mapping Academic Expertise, Scholar Track-record & Research Output: cari dosen, jaringan kolaborasi, dan rekan riset.'],
+        ['route' => route('lentera.index', ['type' => 'RESEARCH']), 'icon' => 'search', 'accent' => 'brand', 'title' => 'Penelitian', 'count' => $stats['research'], 'text' => 'Publikasi dan hasil penelitian di katalog.'],
+        ['route' => route('lentera.index', ['type' => 'PKM']), 'icon' => 'heart-pulse', 'accent' => 'accent', 'title' => 'Pengabdian (PkM)', 'count' => $stats['pkm'], 'text' => 'Kegiatan pengabdian kepada masyarakat di katalog.'],
     ];
 @endphp
 @extends('layouts.public')
@@ -20,11 +20,12 @@
     <div class="hero-inner container-fluid px-3 px-lg-5 text-center">
         <h1 class="display-6 fw-bold mb-2">Jelajahi riset Universitas Widyatama</h1>
         <p class="lead mb-4">Temukan karya, dosen, dan rekan kolaborasi dalam satu tempat.</p>
-        <form action="{{ route('search') }}" method="GET" role="search" class="hero-search mx-auto">
+        <form action="{{ route('lentera.index') }}" method="GET" role="search" class="hero-search mx-auto">
             <label for="q" class="visually-hidden">Kata kunci</label>
             <div class="input-group input-group-lg">
-                <input type="search" id="q" name="q" class="form-control" placeholder="Cari judul, penulis, atau dosen" maxlength="100">
-                <button type="submit" class="btn btn-lentera"><i class="bi bi-search me-1"></i>Cari</button>
+                <input type="search" id="q" name="q" class="form-control" placeholder="Cari judul karya atau nama dosen" maxlength="100">
+                <button type="submit" class="btn btn-lentera" formaction="{{ route('lentera.index') }}"><i class="bi bi-journal-bookmark me-1"></i>Cari karya</button>
+                <button type="submit" class="btn btn-lentera" formaction="{{ route('maestro.index') }}"><i class="bi bi-mortarboard me-1"></i>Cari dosen</button>
             </div>
         </form>
     </div>
@@ -97,7 +98,7 @@
                                 @endforelse
                             </div>
                             <div class="mt-3">
-                                <a href="{{ route('search', array_filter(['type' => $tab['type']])) }}" class="small">Lihat semua karya &rarr;</a>
+                                <a href="{{ route('lentera.index', array_filter(['type' => $tab['type']])) }}" class="small">Lihat semua karya &rarr;</a>
                             </div>
                         </div>
 
@@ -113,7 +114,7 @@
                                         @endif
                                     </p>
                                     @forelse ($tab['faculties'] as $faculty)
-                                        <a href="{{ route('search', array_filter(['faculty_id' => $faculty->id, 'type' => $tab['type']])) }}" class="d-block text-decoration-none text-body mb-3">
+                                        <a href="{{ route('lentera.index', array_filter(['faculty_id' => $faculty->id, 'type' => $tab['type']])) }}" class="d-block text-decoration-none text-body mb-3">
                                             <div class="d-flex justify-content-between gap-2 small">
                                                 <span class="fw-semibold text-truncate" title="{{ $faculty->name }}">{{ $faculty->name }}</span>
                                                 <span class="text-body-secondary flex-shrink-0">{{ number_format($faculty->works, 0, ',', '.') }} karya &middot; {{ number_format($faculty->views, 0, ',', '.') }} dilihat</span>
@@ -208,7 +209,7 @@
             @foreach ($sdgs as $sdg)
                 @php($image = asset(sprintf('images/sdg/sdg-%02d.png', $sdg->number)))
                 @if ($sdg->works_count > 0)
-                    <a href="{{ route('search', ['sdg' => $sdg->number]) }}" title="SDG {{ $sdg->number }}: {{ $sdg->name }} ({{ $sdg->works_count }} karya)">
+                    <a href="{{ route('lentera.index', ['sdg' => $sdg->number]) }}" title="SDG {{ $sdg->number }}: {{ $sdg->name }} ({{ $sdg->works_count }} karya)">
                         <img src="{{ $image }}" alt="SDG {{ $sdg->number }}: {{ $sdg->name }}" loading="lazy">
                     </a>
                 @else

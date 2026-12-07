@@ -49,7 +49,7 @@ class CatalogScopeTest extends TestCase
 
     public function test_pencarian_dan_katalog_hanya_memuat_penelitian_dan_pkm(): void
     {
-        $this->get(route('search', ['q' => 'Energi Surya']))->assertOk()
+        $this->get(route('lentera.index', ['q' => 'Energi Surya']))->assertOk()
             ->assertSee('Penelitian Energi Surya')
             ->assertDontSee('Hak Cipta Energi Surya')
             ->assertDontSee('Buku Energi Surya');

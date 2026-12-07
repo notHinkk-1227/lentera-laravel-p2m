@@ -12,7 +12,7 @@ use App\Repositories\WorkRepository;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
-/** Beranda: pintu masuk ke katalog LENTERA, dosen MAESTRO, dan pencarian. */
+/** Beranda: pintu masuk ke LENTERA (karya) dan MAESTRO (dosen), masing-masing dengan pencarian sendiri. */
 class HomeController extends Controller
 {
     /** Rentang hari untuk "paling sering dikunjungi" di beranda. */

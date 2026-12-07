@@ -31,6 +31,15 @@
     if (filled($f['year'] ?? null)) {
         $activeFilters[] = ['Tahun: '.$f['year'], $url(['year' => null])];
     }
+    if (filled($f['sdg'] ?? null)) {
+        $activeSdg = $sdgs->firstWhere('number', (int) $f['sdg']);
+        $activeFilters[] = ['SDG '.$f['sdg'].($activeSdg ? ': '.$activeSdg->short_name : ''), $url(['sdg' => null])];
+    }
+    if (filled($f['roadmap_topic_id'] ?? null)) {
+        $activeTopic = $topics->firstWhere('id', (int) $f['roadmap_topic_id']);
+        $activeFilters[] = ['Roadmap: '.($activeTopic ? $activeTopic->year.' '.$activeTopic->code : $f['roadmap_topic_id']), $url(['roadmap_topic_id' => null])];
+    }
+    $topicGroups = $topics->groupBy(fn ($topic) => $topic->type->value);
     $hasFilters = $activeFilters !== [];
 @endphp
 
@@ -40,14 +49,13 @@
         <span class="rmx-hero-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
         <div class="flex-grow-1">
             <h1 id="lentera-title" class="rmx-title">LENTERA</h1>
-            <p class="rmx-lead mb-0">Periksa seluruh karya penelitian dan pengabdian kepada masyarakat Universitas Widyatama: saring, urutkan, lalu buka rinciannya.</p>
+            <p class="rmx-lead mb-0"><b>LENTERA</b> (Layanan Eksplorasi Penelitian, Teknologi &amp; Pengabdian) adalah tempat mencari dan memeriksa seluruh karya penelitian dan pengabdian kepada masyarakat Universitas Widyatama: cari, saring, urutkan, lalu buka rinciannya.</p>
         </div>
-        <a href="{{ route('search') }}" class="btn btn-light btn-sm rmx-hero-action"><i class="bi bi-funnel me-1"></i>Pencarian lanjutan (SDG, roadmap)</a>
     </section>
 
     <ol class="rmx-steps" aria-label="Cara memeriksa data">
         <li><span class="rmx-step-no">1</span><span><b>Lihat ringkasan</b> jumlah karya per jenis, tahun, dan fakultas.</span></li>
-        <li><span class="rmx-step-no">2</span><span><b>Saring</b> menurut kata kunci, jenis, tahun, fakultas, atau prodi.</span></li>
+        <li><span class="rmx-step-no">2</span><span><b>Cari dan saring</b> menurut kata kunci (judul, penulis), jenis, tahun, fakultas, prodi, SDG, atau topik roadmap.</span></li>
         <li><span class="rmx-step-no">3</span><span><b>Urutkan dan telusuri</b> kartu karya, lalu buka rincian tiap karya.</span></li>
     </ol>
 
@@ -101,9 +109,16 @@
 
         <div class="card rm-card">
             <div class="card-body p-4">
+                <button class="btn btn-outline-secondary w-100 d-lg-none mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#filterPanel" aria-expanded="false" aria-controls="filterPanel">
+                    <i class="bi bi-funnel me-1"></i>Cari &amp; filter
+                    @if ($hasFilters)
+                        <span class="badge text-bg-secondary ms-1">{{ count($activeFilters) }}</span>
+                    @endif
+                </button>
+
                 <div class="rm-grid">
-                    {{-- Filter --}}
-                    <form action="{{ route('lentera.index') }}" method="GET" class="rm-controls">
+                    {{-- Pencarian dan filter --}}
+                    <form id="filterPanel" action="{{ route('lentera.index') }}" method="GET" class="rm-controls collapse d-lg-flex">
                         @if (filled($f['faculty_id'] ?? null))
                             <input type="hidden" name="faculty_id" value="{{ $f['faculty_id'] }}">
                         @endif
@@ -153,6 +168,28 @@
                                         <optgroup label="{{ $facultyName }}">
                                             @foreach ($programs as $program)
                                                 <option value="{{ $program->id }}" @selected($sel('study_program_id', $program->id))>{{ $program->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="rm-label" for="sdg">SDG</label>
+                                <select id="sdg" name="sdg" class="form-select form-select-sm">
+                                    <option value="">Semua SDG</option>
+                                    @foreach ($sdgs as $sdg)
+                                        <option value="{{ $sdg->number }}" @selected($sel('sdg', $sdg->number))>{{ $sdg->number }}. {{ $sdg->short_name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="rm-label" for="roadmap_topic_id">Topik roadmap</label>
+                                <select id="roadmap_topic_id" name="roadmap_topic_id" class="form-select form-select-sm">
+                                    <option value="">Semua topik</option>
+                                    @foreach ($topicGroups as $group)
+                                        <optgroup label="{{ $group->first()->type->label() }}">
+                                            @foreach ($group as $topic)
+                                                <option value="{{ $topic->id }}" @selected($sel('roadmap_topic_id', $topic->id))>{{ $topic->year }} {{ $topic->code }}: {{ \Illuminate\Support\Str::limit($topic->title, 55) }}</option>
                                             @endforeach
                                         </optgroup>
                                     @endforeach

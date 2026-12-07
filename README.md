@@ -8,10 +8,13 @@ Dibangun dengan Laravel 13 dan Bootstrap. Aset tampilan ada langsung di `public/
 
 **Publik (tanpa login)**
 
-- **Beranda, katalog LENTERA, pencarian, dan halaman rincian karya**: penelitian dan PkM.
-- **MAESTRO** di `/maestro`: direktori dan profil dosen dari data SINTA, berisi statistik indeks, karya, dan jaringan kolaborasi.
+- **Beranda**: pintu masuk ke LENTERA dan MAESTRO. Kotak cari di beranda punya dua tombol: *Cari karya* (ke LENTERA) dan *Cari dosen* (ke MAESTRO).
+- **LENTERA** (Layanan Eksplorasi Penelitian, Teknologi & Pengabdian) di `/lentera`: daftar karya penelitian dan PkM beserta halaman rincian tiap karya. Pencarian karya ada di sini: kata kunci (judul, penulis), lalu filter jenis, tahun, fakultas, prodi, SDG, dan topik roadmap.
+- **MAESTRO** (Mapping Academic Expertise, Scholar Track-record & Research Output) di `/maestro`: direktori dan profil dosen dari data SINTA, berisi statistik indeks, karya, dan jaringan kolaborasi. Pencarian dosen (nama, program studi) ada di sini.
 - **Riset Match** di `/riset-match`: pilih topik atau kata kunci, lalu lihat dosen yang cocok diajak berkolaborasi.
 - Pilihan palet warna dan tema terang atau gelap.
+
+Tidak ada menu Pencarian terpisah: setiap bagian mencari di dalam dirinya sendiri. Tautan lama `/search` dialihkan ke LENTERA beserta filternya.
 
 **Panel admin** di `/admin` (khusus admin Biro P2M)
 
@@ -123,7 +126,7 @@ Catatan data:
 
 ## Apa yang tampil di mana
 
-- **Katalog LENTERA, pencarian, beranda, dan halaman rincian karya**: hanya penelitian dan PkM.
+- **LENTERA (termasuk pencarian karyanya), beranda, dan halaman rincian karya**: hanya penelitian dan PkM.
 - **HKI dan buku**: hanya jumlahnya per dosen yang tampil di profil MAESTRO (empat kartu statistik: Penelitian, PkM, HKI, Buku). Judulnya tidak masuk daftar karya, tidak membentuk jaringan kolaborasi, tidak ikut Riset Match, dan tidak punya halaman rincian. Admin mengelolanya di menu **Buku & HKI** (manual atau impor).
 - **Statistik publikasi universitas**: baris berkategori `ALL` (total per sumber dan tahun) yang tampil di MAESTRO.
 - **Profil dosen**: hanya dosen yang diaktifkan tampilannya. Bio dan foto tampil bila terisi; tanpa foto, avatar memakai inisial.

@@ -73,17 +73,17 @@ class PublicCatalogTest extends TestCase
         $this->actingAs($this->uploader)->get('/')->assertSee('Keluar')->assertSee('Admin Uji');
     }
 
-    // ---- Pencarian ---------------------------------------------------------------
+    // ---- Pencarian (menyatu di halaman LENTERA) ----------------------------------
 
     public function test_pencarian_menemukan_karya_menurut_judul(): void
     {
         $this->makeArticle('Panel Surya Hemat Energi');
         $this->makeArticle('Karya Tidak Terkait');
 
-        $this->get('/search?q=surya')->assertOk()
+        $this->get('/lentera?q=surya')->assertOk()
             ->assertSee('Panel Surya Hemat Energi')
             ->assertDontSee('Karya Tidak Terkait')
-            ->assertSee('1 karya ditemukan');
+            ->assertSee('dari 1 karya');
     }
 
     public function test_pencarian_menurut_nama_penulis(): void
@@ -92,7 +92,7 @@ class PublicCatalogTest extends TestCase
         $this->makeArticle('Karya Budi', ['authors' => [['author_id' => $author->id]]]);
         $this->makeArticle('Karya Lain');
 
-        $this->get('/search?q=santoso')->assertSee('Karya Budi')->assertDontSee('Karya Lain');
+        $this->get('/lentera?q=santoso')->assertSee('Karya Budi')->assertDontSee('Karya Lain');
     }
 
     public function test_filter_sdg_dan_tipe_dapat_digabung(): void
@@ -100,14 +100,30 @@ class PublicCatalogTest extends TestCase
         $this->makeArticle('Karya Energi', ['sdg_numbers' => [7], 'type' => 'RESEARCH']);
         $this->makeArticle('Karya Pendidikan', ['sdg_numbers' => [4], 'type' => 'PKM']);
 
-        $this->get('/search?sdg=7')->assertSee('Karya Energi')->assertDontSee('Karya Pendidikan');
-        $this->get('/search?sdg=7&type=PKM')->assertDontSee('Karya Energi')->assertSee('0 karya ditemukan');
+        $this->get('/lentera?sdg=7')->assertSee('Karya Energi')->assertDontSee('Karya Pendidikan');
+        $this->get('/lentera?sdg=7&type=PKM')->assertDontSee('Karya Energi')->assertSee('0 karya ditemukan');
     }
 
-    public function test_filter_tidak_valid_ditolak_dengan_pesan(): void
+    public function test_filter_tidak_valid_diabaikan_dengan_pemberitahuan(): void
     {
-        $this->get('/search?year=abc')->assertSessionHasErrors('year');
-        $this->get('/search?sdg=99')->assertSessionHasErrors('sdg');
+        $this->makeArticle('Karya Biasa');
+
+        $this->get('/lentera?year=abc')->assertOk()->assertSee('Karya Biasa')->assertSee('Sebagian filter pada tautan tidak valid');
+        $this->get('/lentera?sdg=99')->assertOk()->assertSee('Karya Biasa')->assertSee('Sebagian filter pada tautan tidak valid');
+    }
+
+    public function test_tautan_pencarian_lama_dialihkan_ke_lentera_beserta_filternya(): void
+    {
+        $this->get('/search?q=surya&sdg=7')
+            ->assertStatus(301)
+            ->assertRedirect(route('lentera.index', ['q' => 'surya', 'sdg' => 7]));
+    }
+
+    public function test_filter_sdg_dan_topik_roadmap_tersedia_di_lentera(): void
+    {
+        $this->makeArticle('Karya Pengisi Katalog');
+
+        $this->get('/lentera')->assertOk()->assertSee('name="roadmap_topic_id"', false)->assertSee('name="sdg"', false);
     }
 
     public function test_dropdown_tahun_hanya_berisi_tahun_yang_ada_karyanya(): void
@@ -115,7 +131,7 @@ class PublicCatalogTest extends TestCase
         $this->makeArticle('Karya 2026');
         $this->makeArticle('Karya 2019', ['year' => 2019]);
 
-        $this->get('/search')->assertSee('<option value="2026"', false)->assertSee('<option value="2019"', false)
+        $this->get('/lentera')->assertSee('<option value="2026"', false)->assertSee('<option value="2019"', false)
             ->assertDontSee('<option value="2000"', false);
     }
 
@@ -188,14 +204,16 @@ class PublicCatalogTest extends TestCase
         $this->makeArticle('Karya Informatika');
         $this->makeArticle('Karya Sipil', ['study_program_id' => $lain->id]);
 
-        $this->get('/search?study_program_id='.$lain->id)->assertOk()
+        $this->get('/lentera?study_program_id='.$lain->id)->assertOk()
             ->assertSee('Karya Sipil')->assertDontSee('Karya Informatika')
-            ->assertSee('1 karya ditemukan');
+            ->assertSee('dari 1 karya');
     }
 
     public function test_dropdown_prodi_dikelompokkan_per_fakultas(): void
     {
-        $this->get('/search')->assertOk()
+        $this->makeArticle('Karya Pengisi Katalog');
+
+        $this->get('/lentera')->assertOk()
             ->assertSee('<optgroup label="Teknik">', false)
             ->assertSee('Teknik Informatika');
     }

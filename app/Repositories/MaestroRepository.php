@@ -83,21 +83,6 @@ class MaestroRepository
         return $this->publicProfiles()->count();
     }
 
-    /**
-     * Dosen publik yang namanya (atau salah satu aliasnya) cocok, untuk halaman pencarian.
-     *
-     * @return array{items: Collection, total: int}
-     */
-    public function searchPublic(string $query, int $limit = 4): array
-    {
-        $matching = fn (): Builder => $this->matchingName($this->publicProfiles(), $query);
-
-        return [
-            'items' => $matching()->with(['author', 'studyProgram'])->orderBy('authors.name')->limit($limit)->get(),
-            'total' => $matching()->count(),
-        ];
-    }
-
     /** Semua dosen publik beserta karyanya, untuk indeks Riset Match. */
     public function getPublicWithWorks(): Collection
     {

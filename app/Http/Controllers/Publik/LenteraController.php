@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Repositories\FacultyRepository;
+use App\Repositories\RoadmapRepository;
+use App\Repositories\SdgRepository;
 use App\Repositories\StudyProgramRepository;
 use App\Repositories\WorkRepository;
 use Illuminate\Http\Request;
@@ -14,8 +16,9 @@ use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
- * Halaman katalog LENTERA: ringkasan seluruh data, filter, dan daftar lengkap karya penelitian dan
- * PkM berupa kartu yang bisa diurutkan dan dipaginasi, supaya isi katalog bisa diperiksa utuh.
+ * Halaman LENTERA (Layanan Eksplorasi Penelitian, Teknologi & Pengabdian): ringkasan seluruh data,
+ * pencarian dan filter, serta daftar lengkap karya penelitian dan PkM berupa kartu yang bisa
+ * diurutkan dan dipaginasi. Pencarian karya hanya ada di sini; pencarian dosen ada di MAESTRO.
  */
 class LenteraController extends Controller
 {
@@ -25,6 +28,8 @@ class LenteraController extends Controller
         private readonly WorkRepository $workRepository,
         private readonly FacultyRepository $facultyRepository,
         private readonly StudyProgramRepository $studyProgramRepository,
+        private readonly SdgRepository $sdgRepository,
+        private readonly RoadmapRepository $roadmapRepository,
     ) {}
 
     public function index(Request $request): View
@@ -36,6 +41,8 @@ class LenteraController extends Controller
             'faculty_id' => ['nullable', 'integer', 'min:1'],
             'study_program_id' => ['nullable', 'integer', 'min:1'],
             'year' => ['nullable', 'integer', 'between:1900,2100'],
+            'sdg' => ['nullable', 'integer', 'between:1,17'],
+            'roadmap_topic_id' => ['nullable', 'integer', 'min:1'],
             'sort' => ['nullable', Rule::in(WorkRepository::SORTS)],
             'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE_OPTIONS)],
         ]);
@@ -55,6 +62,8 @@ class LenteraController extends Controller
             'faculties' => $this->facultyRepository->getAll(),
             'studyPrograms' => $this->studyProgramRepository->getAll()->groupBy(fn ($program) => $program->faculty->name),
             'years' => $this->workRepository->getPublishedYears(),
+            'sdgs' => $this->sdgRepository->getAll(),
+            'topics' => $this->roadmapRepository->getTopics(),
             'perPageOptions' => self::PER_PAGE_OPTIONS,
         ]);
     }

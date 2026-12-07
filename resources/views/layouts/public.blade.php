@@ -1,3 +1,10 @@
+@php
+    $navSearch = match (true) {
+        request()->routeIs('articles.*') => ['action' => route('lentera.index'), 'label' => 'Cari karya'],
+        request()->routeIs('maestro.show') => ['action' => route('maestro.index'), 'label' => 'Cari dosen'],
+        default => null,
+    };
+@endphp
 <!DOCTYPE html>
 <html lang="id" data-bs-theme="dark" data-palette="duo">
 <head>
@@ -19,22 +26,23 @@
         </button>
         <div class="collapse navbar-collapse" id="navUtama">
             <ul class="navbar-nav site-nav-links">
-                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['search', ['search'], 'Pencarian'], ['riset-match', ['riset-match', 'riset-match.*'], 'Riset Match']] as [$routeName, $match, $label])
+                @foreach ([['home', ['home'], 'Beranda'], ['lentera.index', ['lentera.*', 'articles.*'], 'LENTERA'], ['maestro.index', ['maestro.*'], 'MAESTRO'], ['riset-match', ['riset-match', 'riset-match.*'], 'Riset Match']] as [$routeName, $match, $label])
                     <li class="nav-item">
                         <a class="nav-link @if (request()->routeIs(...$match)) active @endif" @if (request()->routeIs(...$match)) aria-current="page" @endif href="{{ route($routeName) }}">{{ $label }}</a>
                     </li>
                 @endforeach
             </ul>
             <div class="site-nav-end ms-lg-auto">
-                @unless (request()->routeIs('home', 'search'))
-                    <form action="{{ route('search') }}" method="GET" role="search" class="site-nav-search">
-                        <label for="cari-navbar" class="visually-hidden">Cari karya atau dosen</label>
+                {{-- Tiap bagian punya pencarian sendiri: halaman karya mencari di LENTERA, halaman dosen di MAESTRO. --}}
+                @if ($navSearch !== null)
+                    <form action="{{ $navSearch['action'] }}" method="GET" role="search" class="site-nav-search">
+                        <label for="cari-navbar" class="visually-hidden">{{ $navSearch['label'] }}</label>
                         <div class="input-group input-group-sm">
-                            <input type="search" id="cari-navbar" name="q" class="form-control" placeholder="Cari karya atau dosen" maxlength="100">
+                            <input type="search" id="cari-navbar" name="q" class="form-control" placeholder="{{ $navSearch['label'] }}" maxlength="100">
                             <button type="submit" class="btn btn-outline-secondary" aria-label="Cari"><i class="bi bi-search"></i></button>
                         </div>
                     </form>
-                @endunless
+                @endif
                 <div class="site-nav-actions">
                 <x-palette-picker />
                 <button type="button" id="themeToggle" class="btn btn-outline-secondary btn-sm" aria-label="Ganti tema terang/gelap" title="Ganti tema">

@@ -18,10 +18,10 @@ class RisetMatchPageTest extends TestCase
         $this->get(route('riset-match'))->assertOk()->assertSee('Riset Match');
     }
 
-    public function test_menu_riset_match_ada_di_navbar_setelah_pencarian(): void
+    public function test_menu_riset_match_ada_di_navbar_setelah_maestro(): void
     {
         $this->get(route('home'))->assertOk()
-            ->assertSeeInOrder(['Pencarian', 'Riset Match']);
+            ->assertSeeInOrder(['>MAESTRO<', '>Riset Match<'], false);
     }
 
     public function test_profil_dosen_tidak_memuat_riset_match(): void

@@ -36,7 +36,7 @@
         <span class="rmx-hero-icon" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
         <div class="flex-grow-1">
             <h1 id="maestro-title" class="rmx-title">MAESTRO</h1>
-            <p class="rmx-lead mb-0">Telusuri dosen Universitas Widyatama beserta indeks, karya, dan jaringan kolaborasinya. Data indeks bersumber dari SINTA.</p>
+            <p class="rmx-lead mb-0"><b>MAESTRO</b> (Mapping Academic Expertise, Scholar Track-record &amp; Research Output) adalah tempat mencari dan menelusuri dosen Universitas Widyatama beserta indeks, karya, dan jaringan kolaborasinya. Data indeks bersumber dari SINTA.</p>
         </div>
         <a href="{{ route('riset-match') }}" class="btn btn-light btn-sm rmx-hero-action"><i class="bi bi-people me-1"></i>Cari mitra lewat Riset Match</a>
     </section>

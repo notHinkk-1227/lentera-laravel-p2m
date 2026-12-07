@@ -9,13 +9,15 @@ use App\Models\Author;
 use App\Models\Faculty;
 use App\Models\StudyProgram;
 use App\Models\User;
+use App\Models\Work;
 use App\Repositories\WorkRepository;
 use Database\Seeders\SdgSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
 use Tests\Support\Fixtures;
 use Tests\TestCase;
 
-/** Beranda baru, menu LENTERA, navigasi, dan pencarian yang juga menemukan dosen. */
+/** Beranda, menu LENTERA dan MAESTRO, navigasi, serta pencarian yang ada di dalam bagiannya masing-masing. */
 class HomePageTest extends TestCase
 {
     use RefreshDatabase;
@@ -51,21 +53,40 @@ class HomePageTest extends TestCase
             && $stats['lecturers'] === 1 && $stats['works'] === 2 && $stats['hki'] === 1);
         $response->assertSee(route('lentera.index'), false)
             ->assertSee(route('maestro.index'), false)
-            ->assertSee(route('search', ['type' => 'PKM']), false);
+            ->assertSee(route('lentera.index', ['type' => 'PKM']), false);
     }
 
     public function test_sdg_di_beranda_hanya_menaut_bila_ada_karyanya(): void
     {
         $this->get(route('home'))->assertOk()
-            ->assertSee(route('search', ['sdg' => 4]), false)
-            ->assertDontSee(route('search', ['sdg' => 5]), false);
+            ->assertSee(route('lentera.index', ['sdg' => 4]), false)
+            ->assertDontSee(route('lentera.index', ['sdg' => 5]), false);
     }
 
     public function test_menu_lentera_berisi_katalog_dan_menu_bersebelahan_dengan_maestro(): void
     {
         $response = $this->get(route('lentera.index'))->assertOk()->assertSee('Karya Katalog Uji');
 
-        $response->assertSeeInOrder(['>Beranda<', '>LENTERA<', '>MAESTRO<', '>Pencarian<'], false);
+        $response->assertSeeInOrder(['>Beranda<', '>LENTERA<', '>MAESTRO<', '>Riset Match<'], false)
+            ->assertDontSee('>Pencarian<', false);
+    }
+
+    public function test_penjelasan_lentera_dan_maestro_memuat_kepanjangannya(): void
+    {
+        $this->get(route('lentera.index'))->assertOk()
+            ->assertSee('<b>LENTERA</b> (Layanan Eksplorasi Penelitian, Teknologi &amp; Pengabdian)', false);
+        $this->get(route('maestro.index'))->assertOk()
+            ->assertSee('<b>MAESTRO</b> (Mapping Academic Expertise, Scholar Track-record &amp; Research Output)', false);
+        $this->get(route('home'))->assertOk()
+            ->assertSee('Layanan Eksplorasi Penelitian, Teknologi &amp; Pengabdian: cari karya', false)
+            ->assertSee('Mapping Academic Expertise, Scholar Track-record &amp; Research Output: cari dosen', false);
+    }
+
+    public function test_pencarian_beranda_punya_tombol_untuk_karya_dan_untuk_dosen(): void
+    {
+        $this->get(route('home'))->assertOk()
+            ->assertSee('formaction="'.route('lentera.index').'"', false)
+            ->assertSee('formaction="'.route('maestro.index').'"', false);
     }
 
     public function test_logo_dan_nama_baru_tampil_di_navbar_publik_admin_dan_login(): void
@@ -89,24 +110,33 @@ class HomePageTest extends TestCase
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertSee('data-palette="duo"', false)->assertSee('data-palette-option="duo"', false);
     }
 
-    public function test_search_bar_navbar_tampil_kecuali_di_halaman_yang_sudah_punya_pencarian(): void
+    public function test_search_bar_navbar_hanya_di_halaman_yang_tidak_punya_pencarian_sendiri(): void
     {
-        $this->get(route('lentera.index'))->assertSee('id="cari-navbar"', false);
-        $this->get(route('maestro.index'))->assertSee('id="cari-navbar"', false);
-        $this->get(route('home'))->assertDontSee('id="cari-navbar"', false);
-        $this->get(route('search'))->assertDontSee('id="cari-navbar"', false);
+        $karya = Work::query()->where('type', 'PKM')->firstOrFail();
+
+        // Halaman yang sudah punya kotak cari sendiri (beranda, LENTERA, MAESTRO) dan Riset Match tidak memakai kotak cari navbar.
+        foreach ([route('home'), route('lentera.index'), route('maestro.index'), route('riset-match')] as $url) {
+            $this->get($url)->assertDontSee('id="cari-navbar"', false);
+        }
+
+        // Halaman karya mencari di LENTERA, halaman dosen mencari di MAESTRO.
+        $this->get(route('articles.show', $karya))->assertSee('id="cari-navbar"', false)
+            ->assertSee('action="'.route('lentera.index').'"', false);
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertSee('id="cari-navbar"', false)
+            ->assertSee('action="'.route('maestro.index').'"', false);
     }
 
-    public function test_pencarian_juga_menampilkan_dosen_publik_yang_cocok(): void
+    public function test_pencarian_dosen_ada_di_maestro_dan_hanya_menampilkan_dosen_publik(): void
     {
-        $this->get(route('search', ['q' => 'andi']))->assertOk()
+        $this->get(route('maestro.index', ['q' => 'andi']))->assertOk()
             ->assertSee('Andi Wijaya')
             ->assertSee(route('maestro.show', 'andi-wijaya'), false)
             ->assertDontSee('Andi Privat');
     }
 
-    public function test_pencarian_tanpa_kata_kunci_tidak_menampilkan_dosen(): void
+    public function test_tidak_ada_lagi_halaman_pencarian_terpisah(): void
     {
-        $this->get(route('search'))->assertOk()->assertDontSee(route('maestro.show', 'andi-wijaya'), false);
+        $this->assertFalse(Route::has('search'));
+        $this->get(route('home'))->assertDontSee('>Pencarian<', false);
     }
 }

@@ -64,7 +64,7 @@
                 <h2 class="h5 mt-4">Kata kunci</h2>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach ($article->keywords as $keyword)
-                        <a class="pill badge rounded-pill text-bg-secondary" href="{{ route('search', ['q' => $keyword->keyword]) }}">{{ $keyword->keyword }}</a>
+                        <a class="pill badge rounded-pill text-bg-secondary" href="{{ route('lentera.index', ['q' => $keyword->keyword]) }}">{{ $keyword->keyword }}</a>
                     @endforeach
                 </div>
             @endif
@@ -73,7 +73,7 @@
                 <h2 class="h5 mt-4">Tujuan Pembangunan Berkelanjutan</h2>
                 <div class="d-flex flex-wrap gap-2">
                     @foreach ($article->sdgs as $sdg)
-                        <a href="{{ route('search', ['sdg' => $sdg->number]) }}" class="text-decoration-none" title="SDG {{ $sdg->number }}: {{ $sdg->name }}">
+                        <a href="{{ route('lentera.index', ['sdg' => $sdg->number]) }}" class="text-decoration-none" title="SDG {{ $sdg->number }}: {{ $sdg->name }}">
                             <img src="{{ asset(sprintf('images/sdg/sdg-%02d.png', $sdg->number)) }}" alt="SDG {{ $sdg->number }}: {{ $sdg->name }}" width="64" height="64" loading="lazy">
                         </a>
                     @endforeach

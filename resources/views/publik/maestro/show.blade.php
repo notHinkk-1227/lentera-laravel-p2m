@@ -62,7 +62,7 @@
                     <div class="small fw-semibold mb-2">Perkiraan keselarasan SDG <span class="fw-normal text-body-secondary">(dari kata kunci judul karya)</span></div>
                     <div class="sdg-row">
                         @foreach ($sdgCounts as $number => $count)
-                            <a href="{{ route('search', ['sdg' => $number]) }}" class="sdg-item" title="SDG {{ $number }}: {{ $sdgNames[$number] ?? '' }} ({{ $count }} karya)">
+                            <a href="{{ route('lentera.index', ['sdg' => $number]) }}" class="sdg-item" title="SDG {{ $number }}: {{ $sdgNames[$number] ?? '' }} ({{ $count }} karya)">
                                 <img src="{{ asset(sprintf('images/sdg/sdg-%02d.png', $number)) }}" alt="SDG {{ $number }}: {{ $sdgNames[$number] ?? '' }}" loading="lazy">
                                 <span class="sdg-count">{{ $count }}</span>
                             </a>
