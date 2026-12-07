@@ -215,9 +215,9 @@ class ExcelImportTest extends TestCase
             ->post(route('admin.import.preview'), ['file' => $this->upload('import-contoh.xlsx')])
             ->assertOk()
             ->assertSee('Pratinjau impor')
-            ->assertSee('mb-0">8</p>', false)
-            ->assertSee('text-success">3</p>', false)
-            ->assertSee('text-danger">4</p>', false)
+            ->assertSee('<span class="stat-value">8</span><span class="stat-label">Total baris</span>', false)
+            ->assertSee('<span class="stat-value">3</span><span class="stat-label">Siap diimpor</span>', false)
+            ->assertSee('<span class="stat-value">4</span><span class="stat-label">Bermasalah</span>', false)
             ->assertSee('Impor 3 karya')
             ->assertSee('tidak ada di data master');
 

@@ -6,12 +6,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\WorkType;
 use App\Http\Controllers\Controller;
+use App\Repositories\AuthorRepository;
 use App\Repositories\WorkRepository;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __construct(private readonly WorkRepository $articles) {}
+    public function __construct(
+        private readonly WorkRepository $articles,
+        private readonly AuthorRepository $authors,
+    ) {}
 
     public function index(): View
     {
@@ -22,8 +26,10 @@ class DashboardController extends Controller
                 'total' => $this->articles->countPublished(),
                 'research' => $byType[WorkType::Research->value] ?? 0,
                 'pkm' => $byType[WorkType::Pkm->value] ?? 0,
+                'books_hki' => $this->articles->countBooksAndHki(),
             ],
-            'recent' => $this->articles->latestPublished(5),
+            'lecturers' => $this->authors->lecturerOverview(),
+            'recent' => $this->articles->latestPublished(8),
         ]);
     }
 }

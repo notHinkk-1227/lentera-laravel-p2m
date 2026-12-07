@@ -5,7 +5,7 @@
 @section('title', $isEdit ? 'Ubah angka statistik' : 'Tambah angka statistik')
 
 @section('content')
-<h1 class="h3 mb-3">{{ $isEdit ? 'Ubah angka statistik' : 'Tambah angka statistik' }}</h1>
+<x-admin.page-header :title="$isEdit ? 'Ubah angka statistik' : 'Tambah angka statistik'" subtitle="Satu baris per sumber, tahun, dan kategori." icon="bar-chart" tone="accent" />
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
@@ -15,9 +15,11 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $isEdit ? route('admin.publication-stats.update', $stat->id) : route('admin.publication-stats.store') }}" class="card card-body vstack gap-3" style="max-width: 760px;">
+<form method="POST" action="{{ $isEdit ? route('admin.publication-stats.update', $stat->id) : route('admin.publication-stats.store') }}" class="form-shell">
     @csrf
     @if ($isEdit) @method('PUT') @endif
+    <section class="form-section vstack gap-3">
+    <h2 class="form-section-title"><i class="bi bi-funnel" aria-hidden="true"></i>Sumber dan periode</h2>
     <div class="row g-3">
         <div class="col-md-6">
             <label for="source" class="form-label">Sumber</label>
@@ -36,7 +38,10 @@
             <input type="text" id="category" name="category" value="{{ old('category', $stat?->category ?? 'ALL') }}" maxlength="20" class="form-control">
         </div>
     </div>
-    <p class="small text-body-secondary mb-0">ALL = total seluruh publikasi pada tahun itu (yang ditampilkan di MAESTRO). Kategori lain: kuartil Scopus (Q1 sampai Q4), akreditasi SINTA (S1 sampai S6), CORE untuk WOS, atau "-" bila tanpa kategori.</p>
+    <p class="form-hint mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>ALL = total seluruh publikasi pada tahun itu (yang ditampilkan di MAESTRO). Kategori lain: kuartil Scopus (Q1 sampai Q4), akreditasi SINTA (S1 sampai S6), CORE untuk WOS, atau "-" bila tanpa kategori.</p>
+    </section>
+    <section class="form-section vstack gap-3">
+    <h2 class="form-section-title"><i class="bi bi-123" aria-hidden="true"></i>Angka</h2>
     <div class="row g-3">
         <div class="col-md-4">
             <label for="documents" class="form-label">Jumlah karya</label>
@@ -51,8 +56,9 @@
             <input type="number" id="citations" name="citations" value="{{ old('citations', $stat?->citations) }}" min="0" class="form-control">
         </div>
     </div>
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-lentera">Simpan</button>
+    </section>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-lentera"><i class="bi bi-check-lg me-1"></i>Simpan</button>
         <a href="{{ route('admin.publication-stats.index') }}" class="btn btn-outline-secondary">Batal</a>
     </div>
 </form>

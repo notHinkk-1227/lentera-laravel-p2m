@@ -10,13 +10,13 @@
     ];
 @endphp
 
-<div class="table-responsive">
-    <table class="table table-sm align-middle">
+<div class="table-responsive report-scroll">
+    <table class="table table-admin table-hover align-middle">
         <thead><tr><th style="width: 5rem;">{{ $rowHeading }}</th><th>{{ $titleHeading }}</th><th style="width: 7rem;">Status</th><th>Keterangan</th></tr></thead>
         <tbody>
         @foreach ($items as $item)
             <tr>
-                <td>{{ $item['row'] }}</td>
+                <td class="text-body-secondary">{{ $item['row'] }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($item['title'], 90) }}</td>
                 <td><span class="badge {{ $badges[$item['status']][0] }}">{{ $badges[$item['status']][1] }}</span></td>
                 <td class="small">

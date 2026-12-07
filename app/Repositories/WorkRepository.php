@@ -151,6 +151,11 @@ class WorkRepository
         return Work::query()->catalog()->count();
     }
 
+    public function countBooksAndHki(): int
+    {
+        return Work::query()->whereIn('type', [WorkType::Buku->value, WorkType::Hki->value])->count();
+    }
+
     /** Kandidat "karya serupa": terbit, bukan karya itu sendiri, berbagi topik/SDG/prodi/kata kunci. */
     public function findSimilarCandidates(Work $work, int $limit = 50): Collection
     {

@@ -34,8 +34,7 @@
 @section('title', $isEdit ? 'Ubah karya' : 'Tambah karya')
 
 @section('content')
-<h1 class="h3 mb-1">{{ $isEdit ? 'Ubah karya' : 'Tambah karya' }}</h1>
-<p class="text-body-secondary">Karya yang disimpan langsung tampil di situs publik. Yang wajib diisi: judul, tahun, jenis, fakultas, prodi, dan minimal satu penulis.</p>
+<x-admin.page-header :title="$isEdit ? 'Ubah karya' : 'Tambah karya'" subtitle="Karya yang disimpan langsung tampil di situs publik. Yang wajib diisi: judul, tahun, jenis, fakultas, prodi, dan minimal satu penulis." icon="journal-text" />
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">

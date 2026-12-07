@@ -35,6 +35,18 @@ enum ImportKind: string
         };
     }
 
+    /** Nama ikon Bootstrap Icons untuk tab dan kartu. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Karya => 'journal-text',
+            self::BukuHki => 'book',
+            self::Dosen => 'person-badge',
+            self::Statistik => 'bar-chart',
+            self::Scholar => 'mortarboard',
+        };
+    }
+
     /** Satuan data untuk kalimat hasil, mis. "12 dosen berhasil diimpor". */
     public function unit(): string
     {
@@ -51,7 +63,7 @@ enum ImportKind: string
     {
         return match ($this) {
             self::Karya => 'Penelitian dan pengabdian kepada masyarakat. Satu baris per karya, langsung tampil di situs publik.',
-            self::BukuHki => 'Buku dan HKI beserta dosen penulisnya. Tampil sebagai daftar di profil dosen.',
+            self::BukuHki => 'Buku dan HKI beserta dosen penulisnya. Yang tampil di profil dosen (MAESTRO) hanya jumlahnya, bukan judulnya.',
             self::Dosen => 'Profil dosen dari ekspor SINTA: identitas, prodi, dan statistik indeks. Aman diulang untuk memperbarui data.',
             self::Statistik => 'Angka publikasi universitas per sumber dan tahun, dihitung dari file ekspor publikasi SINTA.',
             self::Scholar => 'ID profil Google Scholar dosen, dicocokkan lewat ID SINTA.',

@@ -49,7 +49,7 @@ class ResearchMatchService
     /**
      * @param  array{topics?: array<int, string>|null, q?: string|null, kind?: string|null, prodi?: string|null, new_only?: bool}  $filters
      * @return array<string, mixed>|null null bila $slug diberikan tetapi dosennya tidak ada atau tidak publik.
-     *                                    Tanpa $slug (pencarian umum) semua dosen publik ikut dan tidak ada rekomendasi awal.
+     *                                   Tanpa $slug (pencarian umum) semua dosen publik ikut dan tidak ada rekomendasi awal.
      */
     public function search(?string $slug, array $filters): ?array
     {

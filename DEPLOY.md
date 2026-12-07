@@ -193,12 +193,25 @@ Untuk membuka database dari komputer server (SSMS/DBeaver): server `127.0.0.1,14
 | Masuk container | `docker compose exec app bash` |
 | Hentikan | `docker compose down` (data aman di volume) |
 
+## Memperbarui ke versi dengan input manual dan impor massal
+
+Kode aplikasi dibakukan ke dalam image, jadi perubahan baru **tidak terbaca sebelum image di-build ulang**. Data di volume tidak berubah.
+
+1. **Backup dulu.** Backup database (`BACKUP DATABASE`) dan volume `lentera_storage`.
+2. Ganti kode di server dengan versi baru (`git pull`, atau ekstrak zip ke folder yang sama). **Jangan menimpa `.env`.**
+3. Cek migrasi yang menunggu: `docker compose exec app php artisan migrate:status`. Jika ada yang `Pending`, ubah `RUN_MIGRATIONS=true` di `.env` untuk sekali jalan ini.
+4. Build dan jalankan: `docker compose up -d --build`, lalu pantau `docker compose logs -f app` sampai tidak ada error.
+5. Kembalikan `RUN_MIGRATIONS=false` bila tadi diubah, lalu `docker compose up -d`.
+6. Verifikasi: login admin, buka Dasbor, Impor massal (semua tab), Buku & HKI, Statistik publikasi, lalu satu formulir dosen. Coba unggah satu foto kecil dan pastikan tampil di `/maestro/<slug>`.
+
+Impor lewat web dibatasi 300 detik per request dan file maksimal 10 MB (statistik: sampai 20 file). Untuk file yang jauh lebih besar, pakai perintah di bagian B.
+
 ## Data yang tersimpan
 
-- `lentera_storage` : sesi, log, dan file sementara impor
+- `lentera_storage` : sesi, log, file sementara impor, dan foto dosen yang diunggah admin
 - `lentera_sqldata` : data SQL Server
 
-Backup database wajib dijadwalkan, misalnya dengan `BACKUP DATABASE` atau backup volume `lentera_sqldata`. `docker compose down -v` akan **menghapus semua data**, jangan dipakai kecuali memang ingin mengosongkan.
+Backup database wajib dijadwalkan, misalnya dengan `BACKUP DATABASE` atau backup volume `lentera_sqldata`. Foto dosen unggahan hanya ada di volume `lentera_storage` (bukan di database), jadi volume itu perlu ikut di-backup. `docker compose down -v` akan **menghapus semua data**, jangan dipakai kecuali memang ingin mengosongkan.
 
 ## Pemecahan masalah
 
@@ -213,6 +226,8 @@ Backup database wajib dijadwalkan, misalnya dengan `BACKUP DATABASE` atau backup
 | `Cannot open database "lentera"` | `db-init` gagal. Cek `docker compose logs db-init` |
 | `sqlserver` tidak pernah sehat / restart terus | RAM kurang dari 2 GB, atau password tidak memenuhi syarat kompleksitas. Cek `docker compose logs sqlserver` |
 | Halaman 500 | Cek `docker compose logs app` |
+| Impor lewat web berhenti atau muncul 504 | File terlalu besar atau proses melewati batas waktu. Pecah file, atau pakai perintah impor (bagian B) |
+| Foto dosen tidak tampil setelah update | Pastikan volume `lentera_storage` tidak ikut terhapus (`docker compose down -v`). Foto disajikan lewat `/foto-dosen/...` dari volume itu |
 
 **Catatan password:** SQL Server hanya membaca `DB_PASSWORD` saat pertama kali dibuat. Jika password diganti belakangan, ubah juga di dalam SQL Server, atau kosongkan data awal dengan `docker compose down -v` (hanya jika data belum penting).
 

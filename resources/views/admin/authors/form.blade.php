@@ -5,7 +5,7 @@
 @section('title', $isEdit ? 'Ubah penulis' : 'Tambah penulis')
 
 @section('content')
-<h1 class="h3 mb-3">{{ $isEdit ? 'Ubah penulis' : 'Tambah penulis' }}</h1>
+<x-admin.page-header :title="$isEdit ? 'Ubah penulis' : 'Tambah penulis'" :subtitle="$isEdit ? 'Perbarui identitas dan data dosen.' : 'Dosen yang punya data dosen bisa tampil di MAESTRO setelah profilnya diaktifkan.'" icon="people" />
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
@@ -15,9 +15,11 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $isEdit ? route('admin.authors.update', $author->id) : route('admin.authors.store') }}" class="card card-body vstack gap-3" style="max-width: 760px;" enctype="multipart/form-data">
+<form method="POST" action="{{ $isEdit ? route('admin.authors.update', $author->id) : route('admin.authors.store') }}" class="form-shell" enctype="multipart/form-data">
     @csrf
     @if ($isEdit) @method('PUT') @endif
+    <section class="form-section vstack gap-3">
+    <h2 class="form-section-title"><i class="bi bi-person" aria-hidden="true"></i>Identitas</h2>
     <div>
         <label for="name" class="form-label">Nama</label>
         <input type="text" id="name" name="name" value="{{ old('name', $author?->name) }}" maxlength="150" class="form-control" required>
@@ -59,9 +61,9 @@
             <input type="text" id="title_suffix" name="title_suffix" value="{{ old('title_suffix', $author?->lecturerProfile?->title_suffix) }}" maxlength="100" class="form-control">
         </div>
     </div>
-    <div id="dosen-fields" class="vstack gap-3">
-        <hr class="my-0">
-        <p class="fw-semibold mb-0">Data dosen <span class="text-body-secondary small fw-normal">(semua opsional)</span></p>
+    </section>
+    <section id="dosen-fields" class="form-section vstack gap-3">
+        <h2 class="form-section-title"><i class="bi bi-person-badge" aria-hidden="true"></i>Data dosen <span class="form-hint fw-normal">(semua opsional)</span></h2>
         <div class="row g-3">
             <div class="col-md-6">
                 <label for="sinta_id" class="form-label">ID SINTA</label>
@@ -126,18 +128,23 @@
                 </div>
             @endforeach
         </details>
-    </div>
+    </section>
     @if ($isEdit && $author->lecturerProfile)
+        <section class="form-section">
+        <h2 class="form-section-title"><i class="bi bi-eye" aria-hidden="true"></i>Tampilan di situs</h2>
         <div class="form-check">
             <input type="checkbox" id="is_public" name="is_public" value="1" class="form-check-input" @checked(old('is_public', $author->lecturerProfile->is_public))>
             <label for="is_public" class="form-check-label">Tampilkan profil di MAESTRO</label>
         </div>
+        </section>
+    @elseif (! $isEdit)
+        <p class="form-hint mt-3 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Profil dosen baru tersembunyi. Aktifkan tampilannya lewat menu Ubah setelah disimpan.</p>
     @endif
     @if ($isEdit && $author->lecturerProfile?->sinta_id)
-        <p class="small text-body-secondary mb-0">SINTA ID {{ $author->lecturerProfile->sinta_id }}. Nama, gelar, prodi, dan statistik dosen ini ditimpa setiap impor SINTA.</p>
+        <p class="form-hint mt-3 mb-0">SINTA ID {{ $author->lecturerProfile->sinta_id }}. Nama, gelar, prodi, dan statistik dosen ini ditimpa setiap impor SINTA.</p>
     @endif
-    <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-lentera">Simpan</button>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-lentera"><i class="bi bi-check-lg me-1"></i>Simpan</button>
         <a href="{{ route('admin.authors.index') }}" class="btn btn-outline-secondary">Batal</a>
     </div>
 </form>

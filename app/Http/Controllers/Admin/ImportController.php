@@ -42,6 +42,8 @@ class ImportController extends Controller
 
     public function preview(Request $request): View|RedirectResponse
     {
+        $this->allowLongRun();
+
         $kind = ImportKind::tryFrom((string) $request->input('kind', ImportKind::Karya->value));
         abort_if($kind === null, 404);
 
@@ -70,6 +72,8 @@ class ImportController extends Controller
 
     public function commit(Request $request): View|RedirectResponse
     {
+        $this->allowLongRun();
+
         $pending = session(self::SESSION_KEY);
         $kind = is_array($pending) ? ImportKind::tryFrom((string) ($pending['kind'] ?? '')) : null;
         if ($kind === null || ! Storage::disk('local')->exists($pending['path'])) {
@@ -117,6 +121,15 @@ class ImportController extends Controller
         abort_unless(is_file($path), 404);
 
         return response()->download($path, (string) $importKind->templateDownloadName());
+    }
+
+    /**
+     * Impor ratusan baris memakai banyak query dalam satu transaksi dan bisa melewati batas 30 detik PHP
+     * di production (di terminal tidak ada batas itu). Pelonggaran ini hanya berlaku untuk request impor.
+     */
+    private function allowLongRun(): void
+    {
+        set_time_limit(300);
     }
 
     /** Halaman impor untuk satu jenis data; Karya adalah tab bawaan sehingga URL-nya polos. */

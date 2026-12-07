@@ -102,6 +102,24 @@ class AuthorRepository
     }
 
     /** Jumlah karya yang memakai penulis ini; penulis yang dipakai tidak boleh dihapus. */
+    /**
+     * Ringkasan profil dosen untuk dasbor admin: berapa yang tampil di MAESTRO, dan dari yang tampil
+     * berapa yang sudah punya foto dan bio.
+     *
+     * @return array{total: int, public: int, with_photo: int, with_bio: int}
+     */
+    public function lecturerOverview(): array
+    {
+        $public = LecturerProfile::query()->where('is_public', true);
+
+        return [
+            'total' => LecturerProfile::query()->count(),
+            'public' => (clone $public)->count(),
+            'with_photo' => (clone $public)->whereNotNull('photo_url')->where('photo_url', '!=', '')->count(),
+            'with_bio' => (clone $public)->whereNotNull('bio')->where('bio', '!=', '')->count(),
+        ];
+    }
+
     public function usageCount(int $id): int
     {
         return (int) DB::table('work_authors')->where('author_id', $id)->count();

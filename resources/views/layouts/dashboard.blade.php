@@ -22,6 +22,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>@yield('title', 'Dasbor') | LENTERA &amp; MAESTRO</title>
     <x-theme-head />
+    <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
+    @stack('head')
 </head>
 <body>
 <nav class="navbar bg-body border-bottom sticky-top site-navbar" aria-label="Navigasi admin">
@@ -45,14 +47,14 @@
 
 <div class="container-fluid">
     <div class="row">
-        <div class="offcanvas-lg offcanvas-start col-lg-2 border-end p-0 bg-body" tabindex="-1" id="menuSamping" aria-labelledby="menuSampingLabel" style="min-height: calc(100vh - 57px);">
+        <div class="offcanvas-lg offcanvas-start col-lg-2 border-end p-0 bg-body admin-sidebar-sticky" tabindex="-1" id="menuSamping" aria-labelledby="menuSampingLabel">
             <div class="offcanvas-header d-lg-none">
                 <h5 class="offcanvas-title" id="menuSampingLabel">Menu</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#menuSamping" aria-label="Tutup"></button>
             </div>
             <div class="offcanvas-body d-block p-3">
                 @foreach ($menuGroups as $heading => $items)
-                    <p class="text-body-secondary small text-uppercase mb-2 @if (! $loop->first) mt-4 @endif">{{ $heading }}</p>
+                    <p class="side-heading @if (! $loop->first) mt-4 @endif">{{ $heading }}</p>
                     <ul class="nav nav-pills flex-column gap-1 side-menu">
                         @foreach ($items as $item)
                             <li class="nav-item">
@@ -66,12 +68,12 @@
             </div>
         </div>
 
-        <main class="col-lg-10 px-lg-4 py-4">
+        <main class="col-lg-10 px-lg-4 py-4 admin-main">
             @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div>
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-start gap-2" role="alert"><i class="bi bi-check-circle-fill mt-1" aria-hidden="true"></i><div>{{ session('success') }}</div><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div>
             @endif
             @if (session('error'))
-                <div class="alert alert-warning alert-dismissible fade show" role="alert">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div>
+                <div class="alert alert-warning alert-dismissible fade show d-flex align-items-start gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill mt-1" aria-hidden="true"></i><div>{{ session('error') }}</div><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button></div>
             @endif
             @yield('content')
         </main>

@@ -3,7 +3,7 @@
 @section('title', 'Ubah program studi')
 
 @section('content')
-<h1 class="h3 mb-3">Ubah program studi</h1>
+<x-admin.page-header title="Ubah program studi" icon="mortarboard" />
 
 @if ($errors->any())
     <div class="alert alert-danger" role="alert">
@@ -28,7 +28,7 @@
         <label for="name" class="form-label">Nama program studi</label>
         <input type="text" id="name" name="name" value="{{ old('name', $program->name) }}" maxlength="150" class="form-control" required>
     </div>
-    <div class="d-flex gap-2">
+    <div class="form-actions">
         <button type="submit" class="btn btn-lentera">Simpan</button>
         <a href="{{ route('admin.programs.index') }}" class="btn btn-outline-secondary">Batal</a>
     </div>
