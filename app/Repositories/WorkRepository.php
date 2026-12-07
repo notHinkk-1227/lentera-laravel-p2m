@@ -33,6 +33,9 @@ class WorkRepository
 
     public const PAGE_SIZE = 12;
 
+    /** Urutan daftar katalog yang diterima findPublished(); selain ini jatuh ke 'latest'. */
+    public const SORTS = ['latest', 'oldest', 'downloads', 'title_asc', 'title_desc', 'year_desc', 'year_asc'];
+
     /** Relasi yang dibutuhkan kartu karya di daftar publik. */
     private const LIST_RELATIONS = ['faculty', 'authors.lecturerProfile', 'sdgs', 'studyProgram', 'roadmapTopic.stream'];
 
@@ -58,6 +61,10 @@ class WorkRepository
         match ($filter['sort'] ?? 'latest') {
             'downloads' => $query->orderByDesc('works.download_count'),
             'oldest' => $query->orderBy('works.published_at'),
+            'title_asc' => $query->orderBy('works.title'),
+            'title_desc' => $query->orderByDesc('works.title'),
+            'year_desc' => $query->orderByDesc('works.year')->orderBy('works.title'),
+            'year_asc' => $query->orderBy('works.year')->orderBy('works.title'),
             default => $query->orderByDesc('works.published_at'),
         };
 
@@ -149,6 +156,39 @@ class WorkRepository
     public function countPublished(): int
     {
         return Work::query()->catalog()->count();
+    }
+
+    /**
+     * Ringkasan seluruh isi katalog untuk halaman LENTERA: total, jumlah per jenis, rentang tahun,
+     * jumlah per fakultas, dan karya yang belum punya prodi (petunjuk kelengkapan data).
+     *
+     * @return array{total:int, by_type:array<string,int>, first_year:?int, last_year:?int, without_program:int, faculties:\Illuminate\Support\Collection<int, object{id:int, name:string, works:int}>}
+     */
+    public function catalogOverview(): array
+    {
+        $byType = $this->countPublishedByType();
+
+        $years = Work::query()->catalog()
+            ->selectRaw('MIN(works.year) AS first_year, MAX(works.year) AS last_year')
+            ->toBase()->first();
+
+        $faculties = Work::query()->catalog()
+            ->join('study_programs', 'study_programs.id', '=', 'works.study_program_id')
+            ->join('faculties', 'faculties.id', '=', 'study_programs.faculty_id')
+            ->selectRaw('faculties.id AS id, faculties.name AS name, COUNT(works.id) AS works')
+            ->groupBy('faculties.id', 'faculties.name')
+            ->orderBy('faculties.name')
+            ->toBase()->get()
+            ->map(fn ($row): object => (object) ['id' => (int) $row->id, 'name' => (string) $row->name, 'works' => (int) $row->works]);
+
+        return [
+            'total' => array_sum($byType),
+            'by_type' => $byType,
+            'first_year' => $years?->first_year === null ? null : (int) $years->first_year,
+            'last_year' => $years?->last_year === null ? null : (int) $years->last_year,
+            'without_program' => Work::query()->catalog()->whereNull('works.study_program_id')->count(),
+            'faculties' => $faculties,
+        ];
     }
 
     public function countBooksAndHki(): int

@@ -6,24 +6,56 @@ namespace App\Http\Controllers\Publik;
 
 use App\Http\Controllers\Controller;
 use App\Repositories\FacultyRepository;
+use App\Repositories\StudyProgramRepository;
 use App\Repositories\WorkRepository;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Halaman utama katalog LENTERA: karya terbaru dan paling banyak diunduh. */
+/**
+ * Halaman katalog LENTERA: ringkasan seluruh data, filter, dan daftar lengkap karya penelitian dan
+ * PkM berupa kartu yang bisa diurutkan dan dipaginasi, supaya isi katalog bisa diperiksa utuh.
+ */
 class LenteraController extends Controller
 {
+    public const PER_PAGE_OPTIONS = [12, 24, 48, 96];
+
     public function __construct(
-        private readonly WorkRepository $articleRepository,
+        private readonly WorkRepository $workRepository,
         private readonly FacultyRepository $facultyRepository,
+        private readonly StudyProgramRepository $studyProgramRepository,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $latest = $this->articleRepository->latestPublished(10);
-        $mostDownloaded = $this->articleRepository->mostDownloaded(10);
-        $faculties = $this->facultyRepository->getAll();
-        $publishedCount = $this->articleRepository->countPublished();
+        // Filter yang tidak valid diabaikan (bukan dialihkan), supaya tautan lama tetap terbuka.
+        $validator = Validator::make($request->query(), [
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'in:RESEARCH,PKM'],
+            'faculty_id' => ['nullable', 'integer', 'min:1'],
+            'study_program_id' => ['nullable', 'integer', 'min:1'],
+            'year' => ['nullable', 'integer', 'between:1900,2100'],
+            'sort' => ['nullable', Rule::in(WorkRepository::SORTS)],
+            'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE_OPTIONS)],
+        ]);
 
-        return view('publik.lentera', compact('latest', 'mostDownloaded', 'faculties', 'publishedCount'));
+        $filters = array_filter($validator->valid(), fn ($value): bool => filled($value));
+        $perPage = (int) ($filters['per_page'] ?? self::PER_PAGE_OPTIONS[0]);
+
+        $works = $this->workRepository
+            ->findPublished(array_merge($filters, ['query' => $filters['q'] ?? null]), $perPage)
+            ->withQueryString();
+
+        return view('publik.lentera', [
+            'works' => $works,
+            'filters' => $filters,
+            'invalidFilters' => $validator->errors()->isNotEmpty(),
+            'overview' => $this->workRepository->catalogOverview(),
+            'faculties' => $this->facultyRepository->getAll(),
+            'studyPrograms' => $this->studyProgramRepository->getAll()->groupBy(fn ($program) => $program->faculty->name),
+            'years' => $this->workRepository->getPublishedYears(),
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+        ]);
     }
 }

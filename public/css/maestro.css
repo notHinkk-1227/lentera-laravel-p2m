@@ -173,3 +173,14 @@
 .rmx .rm-score { border-radius: 999px; }
 @media (max-width: 575.98px) { .rmx-hero { padding: 1.1rem; } .rmx-title { font-size: 1.35rem; } }
 @media (prefers-reduced-motion: reduce) { .rmx .rm-item { transition: none; } }
+
+/* ===== Katalog LENTERA (memakai kerangka Riset Match) ===== */
+.rmx-hero { flex-wrap: wrap; }
+.rmx-hero-action { flex: 0 0 auto; font-weight: 600; }
+.rmx .rm-chip.is-active { background: var(--highlight); border-color: var(--highlight); color: var(--on-highlight); }
+.rmx a.rm-chip { display: inline-block; }
+.rmx .rm-tag.prev:hover { filter: brightness(.96); }
+.pf-count.is-active { box-shadow: 0 0 0 2px var(--kind-bar); }
+.pf-count.is-active:hover { transform: none; }
+a.pf-count { transition: box-shadow .15s ease, transform .15s ease; }
+@media (max-width: 575.98px) { .rmx .pf-count-number { font-size: 1.5rem; white-space: nowrap; } }

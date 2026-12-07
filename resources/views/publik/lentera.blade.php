@@ -2,42 +2,235 @@
 
 @section('title', 'LENTERA')
 
-@section('content')
-<div class="container-fluid px-lg-5 py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-        <div>
-            <h1 class="h3 mb-1">LENTERA</h1>
-            <p class="text-body-secondary">{{ $publishedCount }} karya penelitian dan pengabdian Universitas Widyatama.</p>
-        </div>
-        <a href="{{ route('search') }}" class="btn btn-outline-secondary"><i class="bi bi-funnel me-1"></i>Semua karya dan filter</a>
-    </div>
+@push('head')
+    <link href="{{ asset('css/maestro.css') }}" rel="stylesheet">
+@endpush
 
-    @if ($faculties->isNotEmpty())
-        <div class="d-flex flex-wrap gap-2 mb-4">
-            @foreach ($faculties as $faculty)
-                <a class="pill badge rounded-pill text-bg-secondary" href="{{ route('search', ['faculty_id' => $faculty->id]) }}">{{ $faculty->name }}</a>
-            @endforeach
+@php
+    $f = $filters;
+    $sel = fn (string $key, $value): bool => (string) ($f[$key] ?? '') === (string) $value;
+    $url = fn (array $override = []): string => route('lentera.index', array_filter(array_merge($f, $override), fn ($value): bool => filled($value)));
+    $currentSort = $f['sort'] ?? 'latest';
+    $typeLabels = ['RESEARCH' => 'Penelitian', 'PKM' => 'PkM'];
+    $typeIcons = ['RESEARCH' => 'bi-journal-text', 'PKM' => 'bi-people'];
+
+    // Filter yang sedang aktif, masing-masing dengan tautan untuk melepasnya.
+    $activeFilters = [];
+    if (filled($f['q'] ?? null)) {
+        $activeFilters[] = ['Kata kunci: '.$f['q'], $url(['q' => null])];
+    }
+    if (filled($f['type'] ?? null)) {
+        $activeFilters[] = ['Jenis: '.($typeLabels[$f['type']] ?? $f['type']), $url(['type' => null])];
+    }
+    if (filled($f['faculty_id'] ?? null)) {
+        $activeFilters[] = ['Fakultas: '.($faculties->firstWhere('id', (int) $f['faculty_id'])?->name ?? $f['faculty_id']), $url(['faculty_id' => null])];
+    }
+    if (filled($f['study_program_id'] ?? null)) {
+        $activeFilters[] = ['Prodi: '.($studyPrograms->flatten()->firstWhere('id', (int) $f['study_program_id'])?->name ?? $f['study_program_id']), $url(['study_program_id' => null])];
+    }
+    if (filled($f['year'] ?? null)) {
+        $activeFilters[] = ['Tahun: '.$f['year'], $url(['year' => null])];
+    }
+    $hasFilters = $activeFilters !== [];
+@endphp
+
+@section('content')
+<div class="container-fluid px-lg-5 py-4 pf rmx">
+    <section class="rmx-hero" aria-labelledby="lentera-title">
+        <span class="rmx-hero-icon" aria-hidden="true"><i class="bi bi-journal-bookmark"></i></span>
+        <div class="flex-grow-1">
+            <h1 id="lentera-title" class="rmx-title">LENTERA</h1>
+            <p class="rmx-lead mb-0">Periksa seluruh karya penelitian dan pengabdian kepada masyarakat Universitas Widyatama: saring, urutkan, lalu buka rinciannya.</p>
         </div>
+        <a href="{{ route('search') }}" class="btn btn-light btn-sm rmx-hero-action"><i class="bi bi-funnel me-1"></i>Pencarian lanjutan (SDG, roadmap)</a>
+    </section>
+
+    <ol class="rmx-steps" aria-label="Cara memeriksa data">
+        <li><span class="rmx-step-no">1</span><span><b>Lihat ringkasan</b> jumlah karya per jenis, tahun, dan fakultas.</span></li>
+        <li><span class="rmx-step-no">2</span><span><b>Saring</b> menurut kata kunci, jenis, tahun, fakultas, atau prodi.</span></li>
+        <li><span class="rmx-step-no">3</span><span><b>Urutkan dan telusuri</b> kartu karya, lalu buka rincian tiap karya.</span></li>
+    </ol>
+
+    @if ($invalidFilters)
+        <div class="alert alert-warning py-2 mt-3 mb-0">Sebagian filter pada tautan tidak valid dan diabaikan.</div>
     @endif
 
-    @if ($latest->isEmpty())
-        <div class="text-center text-body-secondary py-5">
-            <i class="bi bi-journal-x fs-1"></i>
-            <p class="mt-2 mb-0">Belum ada karya terbit.</p>
+    @if ($overview['total'] === 0)
+        <div class="card rm-card">
+            <div class="card-body p-4 text-center text-body-secondary py-5">
+                <i class="bi bi-journal-x fs-1"></i>
+                <p class="mt-2 mb-0">Belum ada karya terbit.</p>
+            </div>
         </div>
     @else
-        <h2 class="h4 mb-3">Terbaru</h2>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-5 g-3">
-            @foreach ($latest as $article)
-                <div class="col"><x-article-card :article="$article" /></div>
+        {{-- Ringkasan seluruh isi katalog; kartu jumlah juga menjadi pintasan filter. --}}
+        <div class="row row-cols-2 row-cols-lg-4 g-3 mt-0">
+            <div class="col">
+                <a href="{{ route('lentera.index') }}" class="card pf-count kind-wos h-100 text-decoration-none text-body @if (! $hasFilters) is-active @endif">
+                    <div class="card-body">
+                        <div class="pf-count-head"><span class="pf-count-icon"><i class="bi bi-collection" aria-hidden="true"></i></span>Total karya</div>
+                        <div class="pf-count-number">{{ number_format($overview['total'], 0, ',', '.') }}</div>
+                    </div>
+                </a>
+            </div>
+            @foreach ($typeLabels as $typeValue => $typeLabel)
+                <div class="col">
+                    <a href="{{ $url(['type' => $typeValue]) }}" class="card pf-count kind-{{ strtolower($typeValue) }} h-100 text-decoration-none text-body @if ($sel('type', $typeValue)) is-active @endif">
+                        <div class="card-body">
+                            <div class="pf-count-head"><span class="pf-count-icon"><i class="bi {{ $typeIcons[$typeValue] }}" aria-hidden="true"></i></span>{{ $typeLabel }}</div>
+                            <div class="pf-count-number">{{ number_format($overview['by_type'][$typeValue] ?? 0, 0, ',', '.') }}</div>
+                        </div>
+                    </a>
+                </div>
             @endforeach
+            <div class="col">
+                <div class="card pf-count kind-scopus h-100">
+                    <div class="card-body">
+                        <div class="pf-count-head"><span class="pf-count-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span>Rentang tahun</div>
+                        <div class="pf-count-number">
+                            @if ($overview['first_year'] === $overview['last_year'])
+                                {{ $overview['last_year'] }}
+                            @else
+                                {{ $overview['first_year'] }}&ndash;{{ $overview['last_year'] }}
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <h2 class="h4 mt-5 mb-3">Paling banyak diunduh</h2>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-5 g-3">
-            @foreach ($mostDownloaded as $article)
-                <div class="col"><x-article-card :article="$article" /></div>
-            @endforeach
+        <div class="card rm-card">
+            <div class="card-body p-4">
+                <div class="rm-grid">
+                    {{-- Filter --}}
+                    <form action="{{ route('lentera.index') }}" method="GET" class="rm-controls">
+                        @if (filled($f['faculty_id'] ?? null))
+                            <input type="hidden" name="faculty_id" value="{{ $f['faculty_id'] }}">
+                        @endif
+                        <div>
+                            <label class="rm-label" for="q">Kata kunci</label>
+                            <input type="search" id="q" name="q" class="form-control form-control-sm" value="{{ $f['q'] ?? '' }}" maxlength="100" placeholder="Judul, penulis, kata kunci" autocomplete="off">
+                        </div>
+                        @if ($overview['faculties']->isNotEmpty())
+                            <div>
+                                <div class="rm-label">Fakultas <em>{{ $overview['faculties']->count() }} fakultas</em></div>
+                                <div class="rm-chips">
+                                    @foreach ($overview['faculties'] as $faculty)
+                                        @php
+                                            $facultyActive = $sel('faculty_id', $faculty->id);
+                                        @endphp
+                                        <a class="rm-chip text-decoration-none @if ($facultyActive) is-active @endif" href="{{ $url(['faculty_id' => $facultyActive ? null : $faculty->id, 'study_program_id' => null]) }}" @if ($facultyActive) aria-current="true" @endif>
+                                            {{ $faculty->name }} <span class="opacity-75">&middot; {{ $faculty->works }}</span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="rm-label" for="type">Jenis karya</label>
+                                <select id="type" name="type" class="form-select form-select-sm">
+                                    <option value="">Semua jenis</option>
+                                    @foreach ($typeLabels as $typeValue => $typeLabel)
+                                        <option value="{{ $typeValue }}" @selected($sel('type', $typeValue))>{{ $typeLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="rm-label" for="year">Tahun</label>
+                                <select id="year" name="year" class="form-select form-select-sm">
+                                    <option value="">Semua tahun</option>
+                                    @foreach ($years as $year)
+                                        <option value="{{ $year }}" @selected($sel('year', $year))>{{ $year }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="rm-label" for="study_program_id">Program studi</label>
+                                <select id="study_program_id" name="study_program_id" class="form-select form-select-sm">
+                                    <option value="">Semua program studi</option>
+                                    @foreach ($studyPrograms as $facultyName => $programs)
+                                        <optgroup label="{{ $facultyName }}">
+                                            @foreach ($programs as $program)
+                                                <option value="{{ $program->id }}" @selected($sel('study_program_id', $program->id))>{{ $program->name }}</option>
+                                            @endforeach
+                                        </optgroup>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-7">
+                                <label class="rm-label" for="sort">Urutkan</label>
+                                <select id="sort" name="sort" class="form-select form-select-sm">
+                                    <option value="latest" @selected($currentSort === 'latest')>Data terbaru</option>
+                                    <option value="oldest" @selected($currentSort === 'oldest')>Data terlama</option>
+                                    <option value="year_desc" @selected($currentSort === 'year_desc')>Tahun, terbaru</option>
+                                    <option value="year_asc" @selected($currentSort === 'year_asc')>Tahun, terlama</option>
+                                    <option value="title_asc" @selected($currentSort === 'title_asc')>Judul A&ndash;Z</option>
+                                    <option value="title_desc" @selected($currentSort === 'title_desc')>Judul Z&ndash;A</option>
+                                    <option value="downloads" @selected($currentSort === 'downloads')>Paling banyak diunduh</option>
+                                </select>
+                            </div>
+                            <div class="col-5">
+                                <label class="rm-label" for="per_page">Per halaman</label>
+                                <select id="per_page" name="per_page" class="form-select form-select-sm">
+                                    @foreach ($perPageOptions as $option)
+                                        <option value="{{ $option }}" @selected((int) ($f['per_page'] ?? $perPageOptions[0]) === $option)>{{ $option }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <button type="submit" class="btn btn-lentera btn-sm flex-grow-1"><i class="bi bi-search me-1"></i>Terapkan</button>
+                            <a href="{{ route('lentera.index') }}" class="btn btn-link btn-sm p-0 text-body-secondary">Atur ulang</a>
+                        </div>
+                        @if ($overview['without_program'] > 0)
+                            <p class="small text-body-secondary mb-0"><i class="bi bi-info-circle me-1"></i>{{ $overview['without_program'] }} karya belum terhubung ke program studi, sehingga tidak terhitung pada jumlah per fakultas.</p>
+                        @endif
+                    </form>
+
+                    {{-- Hasil --}}
+                    <div class="rm-results">
+                        <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2">
+                            <h2 class="h6 fw-bold mb-0">Daftar karya</h2>
+                            <span class="small text-body-secondary">
+                                @if ($works->total() > 0)
+                                    Menampilkan {{ number_format($works->firstItem(), 0, ',', '.') }}&ndash;{{ number_format($works->lastItem(), 0, ',', '.') }} dari {{ number_format($works->total(), 0, ',', '.') }} karya
+                                @else
+                                    0 karya ditemukan
+                                @endif
+                                @if ($hasFilters)
+                                    (total katalog {{ number_format($overview['total'], 0, ',', '.') }})
+                                @endif
+                            </span>
+                        </div>
+
+                        @if ($hasFilters)
+                            <div class="rm-chips">
+                                @foreach ($activeFilters as [$label, $removeUrl])
+                                    <a href="{{ $removeUrl }}" class="rm-tag prev text-decoration-none" title="Lepas filter">{{ $label }} <i class="bi bi-x-lg ms-1"></i></a>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($works->isEmpty())
+                            <div class="rm-empty">
+                                <strong>Tidak ada karya yang cocok.</strong>
+                                Coba ubah atau kurangi filter, atau <a href="{{ route('lentera.index') }}">tampilkan semua karya</a>.
+                            </div>
+                        @else
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-3">
+                                @foreach ($works as $work)
+                                    <div class="col"><x-article-card :article="$work" /></div>
+                                @endforeach
+                            </div>
+                        @endif
+
+                        @if ($works->hasPages())
+                            <div class="mt-2">{{ $works->links('pagination::bootstrap-5') }}</div>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
     @endif
 </div>
