@@ -44,8 +44,9 @@ class MaestroController extends Controller
         $studyPrograms = $this->programs->getAll()->groupBy(fn ($program) => $program->faculty->name);
 
         $publicationStats = $this->maestro->publicationStats();
+        $overview = $this->maestro->directoryOverview();
 
-        return view('publik.maestro.index', compact('lecturers', 'filters', 'sort', 'studyPrograms', 'publicationStats'));
+        return view('publik.maestro.index', compact('lecturers', 'filters', 'sort', 'studyPrograms', 'publicationStats', 'overview'));
     }
 
     /** Riset Match: dosen yang cocok diajak berkolaborasi dengan dosen ini. */

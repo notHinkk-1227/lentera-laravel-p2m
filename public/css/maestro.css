@@ -184,3 +184,10 @@
 .pf-count.is-active:hover { transform: none; }
 a.pf-count { transition: box-shadow .15s ease, transform .15s ease; }
 @media (max-width: 575.98px) { .rmx .pf-count-number { font-size: 1.5rem; white-space: nowrap; } }
+
+/* ===== MAESTRO dan Pencarian (memakai kerangka Riset Match) ===== */
+.pf-count-static:hover { box-shadow: none; transform: none; }
+.lc-compact .card-body { padding: .75rem 1rem; }
+.rmx .rm-details > summary { cursor: pointer; font-weight: 600; }
+.rmx .rm-details > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: .25rem; }
+.rmx .rm-details[open] > summary { margin-bottom: .75rem; }

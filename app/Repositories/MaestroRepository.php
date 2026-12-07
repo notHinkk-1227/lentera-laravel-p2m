@@ -107,6 +107,27 @@ class MaestroRepository
     }
 
     /**
+     * Ringkasan seluruh dosen publik untuk kartu angka di halaman MAESTRO (tidak terpengaruh filter).
+     *
+     * @return array{lecturers: int, scopus_docs: int, scopus_citations: int, top_h_index: int}
+     */
+    public function directoryOverview(): array
+    {
+        $row = LecturerProfile::query()
+            ->where('is_public', true)
+            ->selectRaw('COUNT(*) AS lecturers, COALESCE(SUM(scopus_docs), 0) AS scopus_docs, COALESCE(SUM(scopus_citations), 0) AS scopus_citations, COALESCE(MAX(scopus_h_index), 0) AS top_h_index')
+            ->toBase()
+            ->first();
+
+        return [
+            'lecturers' => (int) ($row->lecturers ?? 0),
+            'scopus_docs' => (int) ($row->scopus_docs ?? 0),
+            'scopus_citations' => (int) ($row->scopus_citations ?? 0),
+            'top_h_index' => (int) ($row->top_h_index ?? 0),
+        ];
+    }
+
+    /**
      * Angka publikasi universitas per tahun dan sumber (kategori ALL), untuk ditampilkan di halaman MAESTRO.
      *
      * @return array{years: array<int, int>, rows: array<string, array<int, array{documents: int, citations: int}>>, updated: ?string}
