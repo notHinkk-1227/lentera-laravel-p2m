@@ -190,7 +190,7 @@ class ResearchMatchTest extends TestCase
         $this->get(route('riset-match'))->assertOk()
             ->assertSee('Riset Match')
             ->assertSee('id="riset-match"', false)
-            ->assertSee(route('riset-match.cari'), false)
+            ->assertSee('data-endpoint="'.route('riset-match.cari', [], false).'"', false)
             ->assertSee('js/riset-match.js', false)
             ->assertDontSee('rm-lecturer', false)
             ->assertDontSee('Pilih dosen');

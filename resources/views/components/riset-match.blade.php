@@ -1,7 +1,7 @@
 @props(['heading' => true])
 <div class="card mt-3 rm-card" id="riset-match"
-     data-endpoint="{{ route('riset-match.cari') }}"
-     data-profile-base="{{ url('/maestro') }}">
+     data-endpoint="{{ route('riset-match.cari', [], false) }}"
+     data-profile-base="{{ route('maestro.index', [], false) }}">
     <div class="card-body p-4">
         @if ($heading)
             <div class="d-flex justify-content-between align-items-start gap-3 mb-3">

@@ -27,7 +27,7 @@
             'affiliation' => $r['affiliation'] ?? '',
         ], $rows),
         'corresponding' => $corrPos,
-        'searchUrl' => route('admin.authors.search'),
+        'searchUrl' => route('admin.authors.search', [], false),
     ];
 @endphp
 

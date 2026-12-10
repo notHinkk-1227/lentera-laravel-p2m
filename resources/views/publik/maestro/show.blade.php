@@ -204,7 +204,7 @@
                 <div class="card-body">
                     <h2 id="pf-network-title" class="pf-section-title">Jaringan kolaborasi</h2>
                     @if (count($network['nodes']) > 1)
-                        <div id="network" class="network" role="img" aria-label="Grafik jaringan kolaborasi" data-base="{{ url('/maestro') }}"></div>
+                        <div id="network" class="network" role="img" aria-label="Grafik jaringan kolaborasi" data-base="{{ route('maestro.index', [], false) }}"></div>
                         <div class="mt-3">
                             @foreach ($collaborators as $collaborator)
                                 <a href="{{ route('maestro.show', $collaborator->slug) }}" class="badge rounded-pill bg-body-tertiary text-body border text-decoration-none me-1 mb-1 fw-normal">

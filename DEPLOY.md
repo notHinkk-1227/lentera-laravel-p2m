@@ -181,6 +181,25 @@ Setelah data terisi, lakukan backup database (lihat bagian Data yang tersimpan).
 
 Aplikasi tersedia di `http://<ip-server>:8080` (port diatur `APP_PORT`). Untuk domain dan HTTPS, pasang reverse proxy (Nginx/Traefik/IIS ARR) di depan container ini. Container hanya menyediakan HTTP.
 
+### HTTPS di belakang reverse proxy
+
+Bila situs diakses lewat `https://` sementara HTTPS diakhiri di reverse proxy, atur tiga hal ini. Tanpa ketiganya, Riset Match dan pencarian penulis di panel admin bisa gagal dengan error *Mixed Content* di console browser, karena aplikasi mengira request-nya `http`.
+
+1. **Proxy wajib meneruskan header `X-Forwarded-Proto: https`** (dan sebaiknya `X-Forwarded-Host` serta `X-Forwarded-For`).
+   - Nginx: `proxy_set_header X-Forwarded-Proto $scheme;`
+   - IIS ARR: buat server variable `HTTP_X_FORWARDED_PROTO` bernilai `https` (URL Rewrite, aksi *Route to server farm*).
+   - Cloudflare dan Traefik mengirimnya otomatis.
+2. **Isi `APP_URL` dengan alamat https** di `.env`, misalnya `APP_URL=https://lentera-maestro.widyatama.ac.id`. Bila `APP_URL` berawalan `https://`, aplikasi memaksa semua URL buatannya memakai https.
+3. **Opsional: batasi proxy yang dipercaya** dengan `TRUSTED_PROXIES=IP_PROXY` (beberapa IP dipisahkan koma). Bawaannya `*` (percayai semua), yang aman bila port 8080 container hanya bisa dijangkau dari proxy.
+
+Setelah mengubah `.env`, jalankan ulang container (`docker compose up -d`). Cek hasilnya:
+
+```sh
+curl -s https://NAMA-DOMAIN/riset-match | grep -o 'href="[^"]*login"'
+```
+
+Hasilnya harus berawalan `https://`.
+
 Untuk membuka database dari komputer server (SSMS/DBeaver): server `127.0.0.1,14330`, user `sa`, password sesuai `DB_PASSWORD`. Port ini hanya bisa diakses dari komputer itu sendiri.
 
 ## Operasional
