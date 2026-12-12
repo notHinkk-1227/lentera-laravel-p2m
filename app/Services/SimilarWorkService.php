@@ -41,7 +41,7 @@ class SimilarWorkService
 
         if ($current->roadmap_topic_id !== null && $current->roadmap_topic_id === $other->roadmap_topic_id) {
             $score += 3;
-            $reasons[] = 'Topik roadmap sama';
+            $reasons[] = __('Topik roadmap sama');
         }
 
         $mine = $current->keywords->pluck('keyword')->map(fn (string $k): string => mb_strtolower($k))->all();
@@ -50,7 +50,7 @@ class SimilarWorkService
             ->values()->all();
         if ($sharedKeywords !== []) {
             $score += count($sharedKeywords);
-            $reasons[] = 'Kata kunci: '.implode(', ', $sharedKeywords);
+            $reasons[] = __('Kata kunci: :list', ['list' => implode(', ', $sharedKeywords)]);
         }
 
         $sharedSdgs = $other->sdgs->pluck('number')
@@ -62,7 +62,7 @@ class SimilarWorkService
 
         if ($current->study_program_id !== null && $current->study_program_id === $other->study_program_id) {
             $score += 1;
-            $reasons[] = 'Prodi sama';
+            $reasons[] = __('Prodi sama');
         }
 
         return ['work' => $other, 'score' => $score, 'reasons' => $reasons];

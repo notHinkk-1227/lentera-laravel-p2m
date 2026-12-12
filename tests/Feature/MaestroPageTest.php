@@ -115,12 +115,26 @@ class MaestroPageTest extends TestCase
 
         $response = $this->get(route('maestro.show', 'andi-wijaya'))->assertOk();
 
-        // HKI dan buku hanya jumlahnya yang tampil; judulnya tidak masuk daftar karya.
         $response->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['PKM'] === 2 && $stats['counts']['HKI'] === 1 && $stats['counts']['BUKU'] === 0);
-        $response->assertSee('Pendampingan Bersama')->assertDontSee('Hak Cipta Bersama');
-        $response->assertViewHas('works', fn ($works): bool => $works->count() === 2);
+        $response->assertSee('Pendampingan Bersama')->assertSee('Hak Cipta Bersama');
+        $response->assertViewHas('works', fn ($works): bool => $works->count() === 3);
         $response->assertSee(route('maestro.show', 'citra-lestari'), false);
         $response->assertDontSee(route('maestro.show', 'dosen-privat'), false);
+    }
+
+    public function test_daftar_karya_profil_memuat_buku_dan_hki_tanpa_tautan_rincian(): void
+    {
+        $this->work('BUKU-1', 'BUKU', 'Buku Ajar Statistika', [$this->andi]);
+        $this->work('HKI-1', 'HKI', 'Aplikasi Presensi Daring', [$this->andi]);
+        $this->work('PKM-1', 'PKM', 'Pendampingan UMKM', [$this->andi]);
+        $ids = Work::query()->pluck('id', 'title');
+
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertSee('Buku Ajar Statistika')
+            ->assertSee('Aplikasi Presensi Daring')
+            ->assertSee('href="'.route('articles.show', $ids['Pendampingan UMKM']).'"', false)
+            ->assertDontSee('href="'.route('articles.show', $ids['Buku Ajar Statistika']).'"', false)
+            ->assertDontSee('href="'.route('articles.show', $ids['Aplikasi Presensi Daring']).'"', false);
     }
 
     public function test_karya_yang_diimpor_sinta_dan_sudah_ada_di_katalog_tampil_sekali(): void

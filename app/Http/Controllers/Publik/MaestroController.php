@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Publik;
 
 use App\Enums\PageViewSubject;
 use App\Http\Controllers\Controller;
+use App\Models\Work;
 use App\Repositories\MaestroRepository;
 use App\Repositories\SdgRepository;
 use App\Repositories\StudyProgramRepository;
@@ -106,7 +107,8 @@ class MaestroController extends Controller
             'years' => WorkRepository::statYears(),
             'collaborators' => $this->works->topCollaborators($lecturer->id),
             'network' => $this->works->networkFor($lecturer),
-            'sdgCounts' => WorkSdgEstimator::estimate($works),
+            // Perkiraan SDG tetap dari karya katalog (penelitian dan PkM), bukan dari judul HKI dan buku.
+            'sdgCounts' => WorkSdgEstimator::estimate($works->filter(fn (Work $work): bool => $work->type->hasDetailPage())),
             'sdgNames' => $this->sdgs->getAll()->pluck('name', 'number')->all(),
         ]);
     }

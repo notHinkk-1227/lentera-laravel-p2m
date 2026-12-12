@@ -4,6 +4,13 @@
     if (!root) { return; }
     const endpoint = root.dataset.endpoint;
     const profileBase = root.dataset.profileBase;
+    const messages = JSON.parse(root.dataset.i18n || '{}');
+    // Teks terjemahan dari server; "tunggal|jamak" dipilih menurut angka, ":count" diganti angkanya.
+    const t = (key, count) => {
+        const forms = String(messages[key] || key).split('|');
+        const text = forms.length > 1 && count !== 1 ? forms[1] : forms[0];
+        return count === undefined ? text : text.replace(':count', count);
+    };
     const $ = (id) => document.getElementById(id);
     const state = { topics: [], all: false };
     let ready = false, timer = null, controller = null;
@@ -26,7 +33,7 @@
 
     function syncChips() {
         root.querySelectorAll('.rm-chip').forEach((b) => b.setAttribute('aria-pressed', String(state.topics.includes(b.dataset.t))));
-        $('rm-count').textContent = state.topics.length + ' dipilih';
+        $('rm-count').textContent = t('selected', state.topics.length);
     }
 
     function load() {
@@ -38,7 +45,7 @@
                 if (!ready) { init(data); ready = true; return load(); }
                 render(data);
             })
-            .catch((e) => { if (e.name !== 'AbortError') { showMessage('Gagal memuat rekomendasi', 'Muat ulang halaman, lalu coba lagi.'); } });
+            .catch((e) => { if (e.name !== 'AbortError') { showMessage(t('loadFailedTitle'), t('loadFailedText')); } });
     }
 
     function init(data) {
@@ -66,10 +73,10 @@
 
     function render(data) {
         const hasInput = state.topics.length || $('rm-q').value.trim();
-        $('rm-title').textContent = hasInput ? data.count + ' dosen cocok' : 'Rekomendasi';
-        $('rm-note').textContent = hasInput && data.count ? 'Urut kecocokan' : '';
-        if (!hasInput) { return showMessage('Belum ada topik dipilih', 'Pilih topik di samping atau ketik kata kunci.'); }
-        if (!data.count) { return showMessage('Belum ada yang cocok', 'Tambah topik, kurangi kata kunci, atau pilih semua program studi.'); }
+        $('rm-title').textContent = hasInput ? t('matched', data.count) : t('recommendation');
+        $('rm-note').textContent = hasInput && data.count ? t('sortedByMatch') : '';
+        if (!hasInput) { return showMessage(t('noTopicTitle'), t('noTopicText')); }
+        if (!data.count) { return showMessage(t('noMatchTitle'), t('noMatchText')); }
 
         const rows = state.all ? data.results : data.results.slice(0, 4);
         const list = $('rm-list');
@@ -93,21 +100,21 @@
             item.appendChild(el('span', 'rm-score', r.score + '%'));
 
             const tags = el('div', 'rm-tags');
-            if (r.collab) { tags.appendChild(el('span', 'rm-tag prev', 'Pernah berkolaborasi')); }
+            if (r.collab) { tags.appendChild(el('span', 'rm-tag prev', t('collaborated'))); }
             r.matched.forEach((t) => tags.appendChild(el('span', 'rm-tag', t)));
             item.appendChild(tags);
 
             r.works.forEach((w) => item.appendChild(el('div', 'rm-work', w.title + ' (' + w.year + ')')));
 
             item.appendChild(el('div', 'rm-stats',
-                ['H-Index ' + r.h_index, r.scopus_docs + ' dokumen Scopus', r.citations + ' sitasi', r.work_count + ' karya'].join(' · ')));
+                ['H-Index ' + r.h_index, t('scopusDocs', r.scopus_docs), t('citations', r.citations), t('works', r.work_count)].join(' · ')));
 
             list.appendChild(item);
         });
 
         const more = $('rm-more');
         more.hidden = data.results.length <= 4;
-        more.textContent = state.all ? 'Tampilkan lebih sedikit' : 'Lihat ' + data.results.length + ' teratas';
+        more.textContent = state.all ? t('showLess') : t('showTop', data.results.length);
         render.last = data;
     }
 

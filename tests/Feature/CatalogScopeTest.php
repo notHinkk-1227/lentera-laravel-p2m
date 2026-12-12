@@ -68,18 +68,19 @@ class CatalogScopeTest extends TestCase
         $this->get(route('articles.download', $this->hki))->assertNotFound();
     }
 
-    public function test_profil_dosen_menampilkan_hki_dan_buku_hanya_sebagai_jumlah(): void
+    public function test_profil_dosen_mendaftar_hki_dan_buku_tanpa_tautan_rincian(): void
     {
         $response = $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
             ->assertSee('Penelitian Energi Surya')
             ->assertSee(route('articles.show', $this->research), false)
-            ->assertDontSee('Hak Cipta Energi Surya')
-            ->assertDontSee('Buku Energi Surya')
+            ->assertSee('Hak Cipta Energi Surya')
+            ->assertSee('Buku Energi Surya')
+            ->assertSee('Penerbit A')
             ->assertDontSee(route('articles.show', $this->hki), false)
             ->assertDontSee(route('articles.show', $this->book), false);
 
         $response->assertViewHas('stats', fn (array $stats): bool => $stats['counts']['HKI'] === 1 && $stats['counts']['BUKU'] === 1 && $stats['counts']['RESEARCH'] === 1);
-        $response->assertViewHas('works', fn ($works): bool => $works->pluck('id')->all() === [$this->research->id]);
+        $response->assertViewHas('works', fn ($works): bool => $works->pluck('id')->sort()->values()->all() === [$this->research->id, $this->hki->id, $this->book->id]);
     }
 
     public function test_hki_dan_buku_tidak_membentuk_kolaborasi_dan_tidak_masuk_jumlah_karya_direktori(): void
@@ -87,8 +88,10 @@ class CatalogScopeTest extends TestCase
         $budi = Fixtures::lecturer('Budi Santoso', 'budi-santoso', true, null, ['study_program_id' => $this->program->id]);
         $this->hki->authors()->attach($budi->id, ['position' => 2, 'corresponding' => false]);
 
-        // Budi hanya berbagi HKI dengan Andi, jadi bukan rekan kolaborasi.
-        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()->assertDontSee(route('maestro.show', 'budi-santoso'), false);
+        // Budi hanya berbagi HKI dengan Andi, jadi bukan rekan kolaborasi (walau namanya tampil di kartu HKI).
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
+            ->assertViewHas('collaborators', fn ($collaborators): bool => $collaborators->isEmpty())
+            ->assertViewHas('network', fn (array $network): bool => count($network['nodes']) === 1);
 
         $row = collect($this->get(route('maestro.index', ['q' => 'andi']))->viewData('lecturers')->items())->first();
         $this->assertEquals(1, $row->works_count, 'jumlah karya di direktori hanya penelitian dan PkM');

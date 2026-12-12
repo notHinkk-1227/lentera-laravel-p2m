@@ -16,17 +16,19 @@ ENV ACCEPT_EULA=Y \
     DEBIAN_FRONTEND=noninteractive \
     APACHE_DOCUMENT_ROOT=/var/www/html/public
 
-# Paket sistem + driver ODBC Microsoft + ekstensi PHP (zip, pdo_sqlsrv, sqlsrv)
+# Paket sistem + driver ODBC Microsoft + ekstensi PHP (zip, gd + exif untuk memotong foto dosen, pdo_sqlsrv, sqlsrv)
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         curl gnupg2 ca-certificates unixodbc-dev libzip-dev unzip \
+        libjpeg62-turbo-dev libpng-dev libwebp-dev \
     && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
         | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
     && echo "deb [arch=amd64,arm64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" \
         > /etc/apt/sources.list.d/mssql-release.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends msodbcsql18 \
-    && docker-php-ext-install zip \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install zip gd exif \
     && pecl install sqlsrv pdo_sqlsrv \
     && docker-php-ext-enable sqlsrv pdo_sqlsrv \
     && a2enmod rewrite headers \
@@ -36,7 +38,7 @@ RUN apt-get update \
 
 # Konfigurasi PHP untuk production
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && { echo "upload_max_filesize=20M"; echo "post_max_size=20M"; echo "memory_limit=256M"; } \
+    && { echo "upload_max_filesize=50M"; echo "post_max_size=50M"; echo "memory_limit=256M"; } \
         > "$PHP_INI_DIR/conf.d/zz-lentera.ini"
 
 WORKDIR /var/www/html

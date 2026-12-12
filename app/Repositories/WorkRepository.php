@@ -410,12 +410,12 @@ class WorkRepository
     }
 
     /**
-     * Karya katalog (penelitian dan PkM) satu penulis, terbaru dulu. HKI dan buku tidak ikut karena hanya
-     * ditampilkan sebagai jumlah di profil dosen (lihat statsByAuthor).
+     * Semua karya terbit satu penulis (penelitian, PkM, HKI, dan buku), terbaru dulu, untuk daftar karya di
+     * profil dosen. HKI dan buku tampil tanpa tautan karena tidak punya halaman rincian (WorkType::hasDetailPage).
      */
     public function findByAuthor(int $authorId): Collection
     {
-        return Work::query()->catalog()
+        return Work::query()->published()
             ->with(['faculty', 'authors.lecturerProfile', 'sdgs', 'studyProgram', 'roadmapTopic.stream'])
             ->whereHas('authors', fn (Builder $q) => $q->where('authors.id', $authorId))
             ->orderByDesc('year')->orderBy('type')->orderBy('title')

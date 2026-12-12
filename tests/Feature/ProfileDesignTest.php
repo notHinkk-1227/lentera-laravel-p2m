@@ -18,7 +18,7 @@ class ProfileDesignTest extends TestCase
         Fixtures::lecturer('Andi Wijaya', 'andi-wijaya', true, null, ['title_prefix' => 'Dr.', 'title_suffix' => 'M.T.', 'scopus_h_index' => 3, 'gs_h_index' => 7, 'sinta_score_overall' => 1250]);
 
         $this->get(route('maestro.show', 'andi-wijaya'))->assertOk()
-            ->assertSeeInOrder(['Dr. Andi Wijaya', 'M.T.', 'Indeks &amp; sitasi', 'Scopus', 'Google Scholar', 'Skor SINTA', 'Karya penelitian dan PkM'], false)
+            ->assertSeeInOrder(['Dr. Andi Wijaya', 'M.T.', 'Indeks &amp; sitasi', 'Scopus', 'Google Scholar', 'Skor SINTA', 'id="pf-works-title"'], false)
             ->assertSee('1.250', false);
     }
 

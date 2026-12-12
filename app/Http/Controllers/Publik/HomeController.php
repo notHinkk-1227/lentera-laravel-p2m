@@ -59,7 +59,7 @@ class HomeController extends Controller
     private function popularWorks(): array
     {
         $since = now()->subDays(self::POPULAR_DAYS)->startOfDay();
-        $tabs = ['semua' => ['Semua', null], 'penelitian' => ['Penelitian', WorkType::Research], 'pkm' => ['PkM', WorkType::Pkm]];
+        $tabs = ['semua' => [__('Semua'), null], 'penelitian' => [WorkType::Research->label(), WorkType::Research], 'pkm' => [WorkType::Pkm->label(), WorkType::Pkm]];
 
         $result = [];
         foreach ($tabs as $key => [$label, $type]) {
@@ -85,8 +85,8 @@ class HomeController extends Controller
 
         return [
             'hindex' => ['label' => 'H-Index', 'lecturers' => $this->maestro->top('hindex', self::TOP_LECTURERS)],
-            'citations' => ['label' => 'Sitasi', 'lecturers' => $this->maestro->top('citations', self::TOP_LECTURERS)],
-            'views' => ['label' => 'Paling dilihat', 'lecturers' => $this->maestro->top('views', self::TOP_LECTURERS, $since)],
+            'citations' => ['label' => __('Sitasi'), 'lecturers' => $this->maestro->top('citations', self::TOP_LECTURERS)],
+            'views' => ['label' => __('Paling dilihat'), 'lecturers' => $this->maestro->top('views', self::TOP_LECTURERS, $since)],
         ];
     }
 }

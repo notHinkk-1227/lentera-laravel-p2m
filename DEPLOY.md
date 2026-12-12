@@ -101,31 +101,25 @@ docker compose exec app php artisan db:seed
 
 Perintah ini mengisi fakultas, prodi, SDG, dan roadmap. Karena `APP_ENV=production`, akun admin demo **tidak** dibuat.
 
-### 5. Buat akun admin pertama
+### 5. Akun admin utama (otomatis)
 
-Di production tidak ada admin otomatis. Buat satu akun dengan sandi sementara:
+Akun admin utama dibuat otomatis saat container `app` start, dari isian di `.env`:
 
-```sh
-docker compose exec app php artisan tinker --execute='App\Models\User::create(["name"=>"Admin LENTERA","email"=>"admin@contoh.ac.id","password"=>"SandiSementara-123","role"=>App\Enums\Role::Admin,"is_active"=>true]);'
+```env
+ADMIN_NAME="Admin LENTERA"
+ADMIN_EMAIL=p2m@contoh.ac.id
+ADMIN_PASSWORD=SandiAwalMinimal12
 ```
 
-Ganti `email` sesuai kebutuhan, lalu **langsung ganti sandinya** dengan sandi sebenarnya (minimal 12 karakter, diketik interaktif sehingga tidak tersimpan di riwayat perintah):
+- Akun hanya dibuat bila email itu **belum terdaftar**. Deploy berikutnya tidak mengubah akun yang sudah ada, jadi kata sandi yang diganti setelah login tetap berlaku.
+- Pastikan di log muncul `Akun admin utama ... dibuat` (`docker compose logs app`). Bila isian salah (mis. sandi kurang dari 12 karakter), log menampilkan PERINGATAN dan situs tetap berjalan; perbaiki `.env` lalu `docker compose up -d`.
+- Setelah login pertama, **ganti sandinya** (diketik interaktif sehingga tidak tersimpan di riwayat perintah), lalu kosongkan `ADMIN_PASSWORD` di `.env`. Akunnya tetap ada:
 
 ```sh
-docker compose exec app php artisan lentera:ganti-password admin@contoh.ac.id
+docker compose exec app php artisan lentera:ganti-password p2m@contoh.ac.id
 ```
 
-### 6. Matikan migrasi otomatis
-
-Ubah `RUN_MIGRATIONS=false` di `.env`, lalu:
-
-```sh
-docker compose up -d
-```
-
-Kembalikan ke `true` hanya saat ada migrasi baru.
-
-### 7. Verifikasi
+### 6. Verifikasi
 
 - Buka `http://<ip-server>:8080`, halaman beranda LENTERA harus tampil.
 - Buka halaman login admin dan masuk dengan akun dari langkah 5.
@@ -138,8 +132,9 @@ Database production dimulai **kosong**. Data uji di laptop pengembang tidak ikut
 | Jenis data | Cara | Dilakukan oleh |
 |---|---|---|
 | Data referensi: fakultas, prodi, SDG, roadmap | `php artisan db:seed` (langkah 4), cukup sekali saat deploy | IT |
-| Akun admin | Langkah 5 di atas | IT |
+| Akun admin utama | Otomatis dari `ADMIN_EMAIL` dan `ADMIN_PASSWORD` di `.env` (langkah 5) | IT (isi `.env` sekali) |
 | Isi katalog: karya, penulis/dosen | Lewat halaman admin atau perintah impor di bawah | Admin P2M (dan IT untuk impor dari file SINTA) |
+| Foto dosen | Halaman admin: Impor massal → tab **Foto dosen** (satu ZIP, nama file = ID SINTA), atau satu per satu di formulir dosen | Admin P2M |
 
 ### A. Lewat halaman admin (paling mudah)
 
@@ -175,7 +170,7 @@ Perintah ini aman diulang. Nama dosen yang hanya mirip dilewati sampai dikonfirm
 
 **Penting:** file ekspor SINTA berisi NIDN yang tidak boleh dibuka ke publik. Jangan simpan di repo Git dan jangan kirim lewat kanal publik. Hapus dari container dan dari server setelah impor.
 
-Setelah data terisi, lakukan backup database (lihat bagian Data yang tersimpan).
+Setelah data terisi, lakukan backup database (perintahnya ada di bagian "Memperbarui ke versi baru", langkah 1).
 
 ## Akses
 
@@ -208,22 +203,106 @@ Untuk membuka database dari komputer server (SSMS/DBeaver): server `127.0.0.1,14
 |---|---|
 | Lihat log | `docker compose logs -f app` |
 | Restart aplikasi | `docker compose restart app` |
-| Update versi baru | `git pull && docker compose up -d --build` |
+| Update versi baru | Lihat bagian "Memperbarui ke versi baru" (backup, `git pull`, `docker compose up -d --build app`) |
 | Masuk container | `docker compose exec app bash` |
 | Hentikan | `docker compose down` (data aman di volume) |
 
-## Memperbarui ke versi dengan input manual dan impor massal
+## Memperbarui ke versi baru
 
-Kode aplikasi dibakukan ke dalam image, jadi perubahan baru **tidak terbaca sebelum image di-build ulang**. Data di volume tidak berubah.
+**Database tidak dibangun ulang.** Database dibuat sekali saat deploy pertama; setiap pembaruan memakai database yang sama dan datanya tetap utuh. Saat container `app` start, ia otomatis:
 
-1. **Backup dulu.** Backup database (`BACKUP DATABASE`) dan volume `lentera_storage`.
-2. Ganti kode di server dengan versi baru (`git pull`, atau ekstrak zip ke folder yang sama). **Jangan menimpa `.env`.**
-3. Cek migrasi yang menunggu: `docker compose exec app php artisan migrate:status`. Jika ada yang `Pending`, ubah `RUN_MIGRATIONS=true` di `.env` untuk sekali jalan ini.
-4. Build dan jalankan: `docker compose up -d --build`, lalu pantau `docker compose logs -f app` sampai tidak ada error.
-5. Kembalikan `RUN_MIGRATIONS=false` bila tadi diubah, lalu `docker compose up -d`.
-6. Verifikasi: login admin, buka Dasbor, Impor massal (semua tab), Buku & HKI, Statistik publikasi, lalu satu formulir dosen. Coba unggah satu foto kecil dan pastikan tampil di `/maestro/<slug>`.
+1. menjalankan `migrate --force`, yang hanya mengeksekusi migrasi yang **belum pernah jalan** (mis. kolom atau indeks baru). Bila tidak ada migrasi baru, database tidak berubah sama sekali;
+2. membersihkan cache data lama (`cache:clear`);
+3. membangun ulang cache config, route, dan view.
 
-Impor lewat web dibatasi 300 detik per request dan file maksimal 10 MB (statistik: sampai 20 file). Untuk file yang jauh lebih besar, pakai perintah di bagian B.
+Kode aplikasi dibakukan ke dalam image, jadi perubahan baru **tidak terbaca sebelum image di-build ulang**. Langkahnya:
+
+### Langkah
+
+**1. Backup dulu.**
+
+Jalankan dari folder root project di server. Perintah memakai password SQL Server yang sudah ada di dalam container (`$MSSQL_SA_PASSWORD`), jadi tidak perlu mengetik `DB_PASSWORD` dan tidak tersimpan di riwayat perintah. Ganti `lentera` bila `DB_DATABASE` di `.env` berbeda.
+
+```sh
+BK=../lentera-backup            # di luar folder project, supaya tidak ikut masuk image Docker atau repo Git
+mkdir -p "$BK"
+TS=$(date +%Y%m%d_%H%M)
+
+# 1. Database: dibuat di dalam container, lalu disalin keluar ke server
+docker exec lentera-sqlserver mkdir -p /var/opt/mssql/backup
+docker exec -e TS="$TS" lentera-sqlserver sh -c "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"\$MSSQL_SA_PASSWORD\" -C -b -Q \"BACKUP DATABASE [lentera] TO DISK = N'/var/opt/mssql/backup/lentera_\$TS.bak' WITH INIT, CHECKSUM\""
+docker cp lentera-sqlserver:/var/opt/mssql/backup/lentera_$TS.bak "$BK"/
+
+# 2. Foto dosen dan file unggahan (hanya ada di volume lentera_storage, bukan di database)
+docker compose exec -T app tar czf - -C /var/www/html/storage app > "$BK/storage_$TS.tar.gz"
+
+# 3. Catat versi kode yang sedang berjalan, untuk rollback
+git rev-parse --short HEAD > "$BK/versi_$TS.txt"
+
+ls -lh "$BK"        # pastikan tidak ada file berukuran 0
+```
+
+Berkas backup berisi data pribadi dosen, jadi jangan dimasukkan ke repo Git. Salin juga ke tempat lain (komputer lain atau penyimpanan kampus); backup yang hanya ada di server yang sama ikut hilang bila server rusak. Di Git Bash (Windows), awali perintah dengan `MSYS_NO_PATHCONV=1` supaya path `/var/...` tidak diubah.
+
+**2. Ambil kode versi baru.** `git pull`. **Jangan menimpa `.env`**; bandingkan dengan `.env.docker.example` untuk melihat apakah ada variabel baru.
+
+**3. Build dan jalankan hanya container aplikasi.**
+
+```sh
+docker compose up -d --build app
+docker compose logs -f app        # pantau sampai tidak ada error
+```
+
+Container `sqlserver` dan kedua volume tidak disentuh.
+
+**4. Verifikasi.** `docker compose ps` harus menampilkan `lentera-app` dan `lentera-sqlserver` berstatus `Up`. Buka beranda, coba tombol ID/EN, login admin, lalu buka Dasbor dan satu profil dosen (`/maestro/<slug>`).
+
+### Rollback bila versi baru bermasalah
+
+Pertama, cek apakah deploy tadi menjalankan migrasi baru:
+
+```sh
+docker compose logs --since 1h app | grep -i migrat
+```
+
+- **Tidak ada migrasi baru** (tidak ada baris `DONE`; hanya `Nothing to migrate`): cukup kembalikan kode.
+  ```sh
+  git checkout <versi-lama>            # lihat $BK/versi_<tanggal>.txt
+  docker compose up -d --build app
+  ```
+- **Ada migrasi yang berjalan**: kembalikan kode **dan** database. `migrate:rollback` ditolak di production, jadi jalan satunya adalah memulihkan backup. Data yang dimasukkan sesudah backup ikut hilang.
+  ```sh
+  docker compose stop app
+  git checkout <versi-lama>
+
+  # Pulihkan database
+  BK=../lentera-backup
+  TS=<tanggal-backup>                  # mis. 20261212_0930
+  docker cp "$BK/lentera_$TS.bak" lentera-sqlserver:/var/opt/mssql/backup/
+  docker exec -e TS="$TS" lentera-sqlserver sh -c "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"\$MSSQL_SA_PASSWORD\" -C -b -Q \"ALTER DATABASE [lentera] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; RESTORE DATABASE [lentera] FROM DISK = N'/var/opt/mssql/backup/lentera_\$TS.bak' WITH REPLACE; ALTER DATABASE [lentera] SET MULTI_USER\""
+
+  docker compose up -d --build app
+  ```
+  Bila muncul *Permission denied* saat restore, jalankan `docker exec -u root lentera-sqlserver chmod 644 /var/opt/mssql/backup/lentera_$TS.bak` lalu ulangi.
+- **Foto dosen hilang atau rusak** (jarang; biasanya hanya bila volume terhapus): setelah container `app` naik, pulihkan dari backup.
+  ```sh
+  docker compose exec -T app tar xzf - -C /var/www/html/storage < "$BK/storage_$TS.tar.gz"
+  docker compose restart app
+  ```
+
+Setelah rollback, verifikasi lagi: beranda, login admin, dan satu profil dosen.
+
+**Dilarang di production** (menghapus atau menimpa data):
+
+| Perintah | Akibat |
+|---|---|
+| `php artisan migrate:fresh` / `migrate:refresh` / `migrate:reset` / `migrate:rollback` / `db:wipe` | Menghapus tabel. Aplikasi **menolak** perintah ini bila `APP_ENV=production` |
+| `docker compose down -v` | Menghapus volume database dan foto dosen |
+| `php artisan db:seed` setelah deploy pertama | Tidak diperlukan; data referensi cukup diisi sekali |
+
+`RUN_MIGRATIONS=false` di `.env` hanya dipakai bila migrasi sengaja ingin ditunda; jalankan `docker compose exec app php artisan migrate --force` secara manual setelahnya.
+
+Impor lewat web dibatasi 300 detik per request dan file maksimal 10 MB (statistik: sampai 20 file; ZIP foto dosen: 40 MB). Untuk file yang jauh lebih besar, pakai perintah di bagian B.
 
 ## Data yang tersimpan
 

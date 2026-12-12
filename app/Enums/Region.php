@@ -11,13 +11,14 @@ enum Region: string
     case Nasional = 'NASIONAL';
     case Internasional = 'INTERNASIONAL';
 
+    /** Label sesuai bahasa aktif (situs publik bisa berbahasa Inggris; admin selalu Indonesia). */
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Lokal => 'Lokal',
             self::Regional => 'Regional',
             self::Nasional => 'Nasional',
             self::Internasional => 'Internasional',
-        };
+        });
     }
 }

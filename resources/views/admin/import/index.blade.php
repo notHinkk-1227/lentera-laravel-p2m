@@ -34,6 +34,12 @@
             'Impor tab Dosen lebih dulu. Baris untuk SINTA ID yang belum ada di data dosen ditandai bermasalah.',
             'Pratinjau menandai ID yang akan menggantikan ID lama, supaya bisa diperiksa dulu.',
         ],
+        'foto' => [
+            'Nama tiap file = ID SINTA dosen, mis. 5979661.jpg. Format JPG, PNG, atau WEBP; folder di dalam ZIP tidak masalah.',
+            'Foto otomatis dipotong persegi 400×400 dengan wajah di tengah. Paling rapi untuk foto studio berlatar polos.',
+            'Foto yang sudah ada diganti dengan foto dari ZIP; pratinjau menandai mana yang foto baru dan mana yang mengganti.',
+            'Impor tab Dosen lebih dulu. File dengan ID SINTA yang belum ada di data dosen ditandai bermasalah.',
+        ],
     ];
     $accept = implode(',', array_map(fn ($extension) => '.'.$extension, $kind->extensions()));
     $readable = implode(' atau ', array_map(fn ($extension) => '.'.$extension, $kind->extensions()));
@@ -95,7 +101,7 @@
             <div class="card-header"><span class="panel-title"><i class="bi bi-list-check"></i>Cara kerja</span></div>
             <div class="card-body">
                 <ol class="steps">
-                    <li><span>{{ $kind->templateFile() === null ? 'Siapkan file ekspor SINTA.' : 'Unduh template dan isi datanya.' }}</span></li>
+                    <li><span>{{ $kind->preparationStep() }}</span></li>
                     <li><span>Unggah file di sini dan periksa pratinjaunya.</span></li>
                     <li><span>Perbaiki file bila ada yang bermasalah, lalu konfirmasi impor.</span></li>
                 </ol>

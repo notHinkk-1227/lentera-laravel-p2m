@@ -145,6 +145,28 @@ class ScholarIdImportTest extends TestCase
             ->assertSee('Buka profil Scopus');
     }
 
+    public function test_kartu_scopus_tanpa_id_scopus_menaut_ke_tab_scopus_di_profil_sinta(): void
+    {
+        Fixtures::lecturer('Aan Amalia', 'aan-amalia', true, null, ['sinta_id' => '6676790', 'scopus_docs' => 3]);
+
+        $this->get(route('maestro.show', 'aan-amalia'))
+            ->assertOk()
+            ->assertSee('href="https://sinta.kemdiktisaintek.go.id/authors/profile/6676790/?view=scopus"', false)
+            ->assertSee('Lihat data Scopus di SINTA')
+            ->assertDontSee('Buka profil Scopus');
+    }
+
+    public function test_kartu_scopus_mengutamakan_id_scopus_daripada_profil_sinta(): void
+    {
+        Fixtures::lecturer('Aan Amalia', 'aan-amalia', true, null, ['sinta_id' => '6676790', 'scopus_author_id' => '57200000001']);
+
+        $this->get(route('maestro.show', 'aan-amalia'))
+            ->assertOk()
+            ->assertSee('https://www.scopus.com/authid/detail.uri?authorId=57200000001', false)
+            ->assertSee('Buka profil Scopus')
+            ->assertDontSee('?view=scopus', false);
+    }
+
     public function test_database_menolak_id_scholar_ganda_tetapi_membolehkan_banyak_yang_kosong(): void
     {
         Fixtures::lecturer('Aan Amalia', 'aan-amalia', true, null, ['scholar_id' => 'pi8kgYwAAAAJ']);

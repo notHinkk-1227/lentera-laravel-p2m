@@ -114,4 +114,21 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Akun Admin Utama
+    |--------------------------------------------------------------------------
+    |
+    | Dibuat otomatis saat deploy (perintah lentera:admin-utama di entrypoint Docker) bila email ini belum
+    | terdaftar. Akun yang sudah ada tidak pernah diubah, jadi kata sandi yang diganti setelah login pertama
+    | tetap berlaku dan ADMIN_PASSWORD boleh dihapus dari .env setelah akun terbentuk.
+    |
+    */
+
+    'initial_admin' => [
+        'name' => env('ADMIN_NAME', 'Admin LENTERA'),
+        'email' => env('ADMIN_EMAIL'),
+        'password' => env('ADMIN_PASSWORD'),
+    ],
+
 ];

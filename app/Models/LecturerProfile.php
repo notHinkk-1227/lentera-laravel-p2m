@@ -106,6 +106,14 @@ class LecturerProfile extends Model
             : null;
     }
 
+    /** Tab Scopus di profil SINTA dosen, disusun dari sinta_id; null bila belum terisi. */
+    public function getSintaScopusUrlAttribute(): ?string
+    {
+        return filled($this->sinta_id)
+            ? 'https://sinta.kemdiktisaintek.go.id/authors/profile/'.rawurlencode((string) $this->sinta_id).'/?view=scopus'
+            : null;
+    }
+
     public function getInitialsAttribute(): string
     {
         return (string) $this->author?->initials;

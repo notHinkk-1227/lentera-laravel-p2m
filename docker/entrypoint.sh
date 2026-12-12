@@ -40,10 +40,19 @@ artisan() { runuser -u www-data -- php artisan "$@"; }
 
 artisan package:discover --ansi
 
-# Migrasi otomatis hanya jika diminta (RUN_MIGRATIONS=true)
-if [ "$RUN_MIGRATIONS" = "true" ]; then
+# Migrasi otomatis setiap container start. Hanya migrasi yang BELUM pernah jalan yang dieksekusi, jadi
+# data tidak tersentuh dan database tidak dibangun ulang. Matikan hanya bila perlu: RUN_MIGRATIONS=false.
+if [ "$RUN_MIGRATIONS" != "false" ]; then
     artisan migrate --force
 fi
+
+# Akun admin utama dari ADMIN_EMAIL/ADMIN_PASSWORD di .env, dibuat hanya bila belum ada (akun lama tidak diubah).
+# Kegagalan (mis. sandi terlalu pendek) cukup diperingatkan di log agar situs tetap jalan.
+artisan lentera:admin-utama || echo "PERINGATAN: akun admin utama tidak dibuat. Periksa ADMIN_EMAIL dan ADMIN_PASSWORD di .env." >&2
+
+# Buang cache data lama (mis. rekomendasi Riset Match) agar versi baru tidak memakai hasil versi sebelumnya.
+# Cache tersimpan di volume storage sehingga tidak ikut hilang saat image di-build ulang.
+artisan cache:clear
 
 # Cache untuk performa production
 artisan config:cache

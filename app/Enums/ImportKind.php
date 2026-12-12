@@ -12,6 +12,7 @@ enum ImportKind: string
     case Dosen = 'dosen';
     case Statistik = 'statistik';
     case Scholar = 'scholar';
+    case Foto = 'foto';
 
     public function label(): string
     {
@@ -21,6 +22,7 @@ enum ImportKind: string
             self::Dosen => 'Dosen (SINTA)',
             self::Statistik => 'Statistik publikasi',
             self::Scholar => 'ID Google Scholar',
+            self::Foto => 'Foto dosen',
         };
     }
 
@@ -32,6 +34,7 @@ enum ImportKind: string
             self::Dosen => 'Dosen',
             self::Statistik => 'Statistik',
             self::Scholar => 'ID Scholar',
+            self::Foto => 'Foto dosen',
         };
     }
 
@@ -44,6 +47,7 @@ enum ImportKind: string
             self::Dosen => 'person-badge',
             self::Statistik => 'bar-chart',
             self::Scholar => 'mortarboard',
+            self::Foto => 'person-bounding-box',
         };
     }
 
@@ -56,6 +60,7 @@ enum ImportKind: string
             self::Dosen => 'dosen',
             self::Statistik => 'baris statistik',
             self::Scholar => 'ID Scholar',
+            self::Foto => 'foto',
         };
     }
 
@@ -67,6 +72,7 @@ enum ImportKind: string
             self::Dosen => 'Profil dosen dari ekspor SINTA: identitas, prodi, dan statistik indeks. Aman diulang untuk memperbarui data.',
             self::Statistik => 'Angka publikasi universitas per sumber dan tahun, dihitung dari file ekspor publikasi SINTA.',
             self::Scholar => 'ID profil Google Scholar dosen, dicocokkan lewat ID SINTA.',
+            self::Foto => 'Foto profil banyak dosen sekaligus dalam satu file ZIP, dicocokkan lewat nama file (ID SINTA). Foto otomatis dipotong persegi dengan wajah di tengah.',
         };
     }
 
@@ -76,6 +82,7 @@ enum ImportKind: string
         return match ($this) {
             self::Karya => ['xlsx', 'csv'],
             self::Scholar => ['csv'],
+            self::Foto => ['zip'],
             default => ['xlsx'],
         };
     }
@@ -90,6 +97,7 @@ enum ImportKind: string
     {
         return match ($this) {
             self::Karya, self::Scholar => 5120,
+            self::Foto => 40960,
             default => 10240,
         };
     }
@@ -102,7 +110,7 @@ enum ImportKind: string
             self::BukuHki => 'template-buku-hki.xlsx',
             self::Dosen => 'template-dosen.xlsx',
             self::Scholar => 'template-scholar.csv',
-            self::Statistik => null,
+            self::Statistik, self::Foto => null,
         };
     }
 
@@ -113,7 +121,17 @@ enum ImportKind: string
             self::BukuHki => 'template-buku-hki-lentera.xlsx',
             self::Dosen => 'template-dosen-lentera.xlsx',
             self::Scholar => 'template-scholar-lentera.csv',
-            self::Statistik => null,
+            self::Statistik, self::Foto => null,
+        };
+    }
+
+    /** Langkah pertama di panduan "Cara kerja". */
+    public function preparationStep(): string
+    {
+        return match ($this) {
+            self::Statistik => 'Siapkan file ekspor SINTA.',
+            self::Foto => 'Beri nama tiap foto dengan ID SINTA dosennya, lalu jadikan satu file ZIP.',
+            default => 'Unduh template dan isi datanya.',
         };
     }
 
@@ -125,7 +143,7 @@ enum ImportKind: string
             self::BukuHki => 'admin.book-hki.create',
             self::Dosen => 'admin.authors.create',
             self::Statistik => 'admin.publication-stats.create',
-            self::Scholar => 'admin.authors.index',
+            self::Scholar, self::Foto => 'admin.authors.index',
         };
     }
 
@@ -137,6 +155,7 @@ enum ImportKind: string
             self::Dosen => 'Tambah satu dosen',
             self::Statistik => 'Tambah satu baris statistik',
             self::Scholar => 'Isi dari data dosen (ubah dosen)',
+            self::Foto => 'Unggah satu per satu (ubah dosen)',
         };
     }
 
@@ -146,7 +165,7 @@ enum ImportKind: string
         return match ($this) {
             self::Karya => 'admin.articles.index',
             self::BukuHki => 'admin.book-hki.index',
-            self::Dosen, self::Scholar => 'admin.authors.index',
+            self::Dosen, self::Scholar, self::Foto => 'admin.authors.index',
             self::Statistik => 'admin.publication-stats.index',
         };
     }

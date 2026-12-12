@@ -6,13 +6,13 @@
     </button>
     <ul class="dropdown-menu dropdown-menu-end">
         @if ($showDashboard)
-            <li><a class="dropdown-item" href="{{ route(auth()->user()->role->homeRoute()) }}"><i class="bi bi-speedometer2 me-2"></i>Dasbor</a></li>
+            <li><a class="dropdown-item" href="{{ route(auth()->user()->role->homeRoute()) }}"><i class="bi bi-speedometer2 me-2"></i>{{ __('Dasbor') }}</a></li>
             <li><hr class="dropdown-divider"></li>
         @endif
         <li>
             <form method="POST" action="{{ route('logout') }}" class="m-0">
                 @csrf
-                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button>
+                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>{{ __('Keluar') }}</button>
             </form>
         </li>
     </ul>

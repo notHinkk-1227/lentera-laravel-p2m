@@ -18,7 +18,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 /** Kelola data penulis (dosen, mahasiswa, eksternal). NIDN dan data pribadi lain tidak disentuh di sini. */
 class AuthorController extends Controller
@@ -132,16 +134,22 @@ class AuthorController extends Controller
     }
 
     /**
-     * Foto unggahan menggantikan foto lama (file lama dihapus bila hasil unggahan sebelumnya); kotak
-     * "hapus foto" mengosongkannya sehingga avatar kembali ke inisial.
+     * Foto unggahan dipotong persegi dengan wajah di tengah lalu menggantikan foto lama (file lama dihapus bila
+     * hasil unggahan sebelumnya); kotak "hapus foto" mengosongkannya sehingga avatar kembali ke inisial.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
+     *
+     * @throws ValidationException bila file berekstensi gambar tetapi isinya tidak bisa dibaca
      */
     private function withPhoto(Request $request, array $data, ?string $current): array
     {
         if ($request->hasFile('photo')) {
-            $data['photo_url'] = $this->photos->store($request->file('photo'));
+            try {
+                $data['photo_url'] = $this->photos->store($request->file('photo'));
+            } catch (InvalidArgumentException) {
+                throw ValidationException::withMessages(['photo' => 'Foto rusak atau tidak bisa dibaca. Coba simpan ulang sebagai JPG.']);
+            }
             $this->photos->delete($current);
         } elseif ($request->boolean('remove_photo')) {
             $data['photo_url'] = null;

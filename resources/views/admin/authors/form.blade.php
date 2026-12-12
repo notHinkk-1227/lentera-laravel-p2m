@@ -94,7 +94,7 @@
             <textarea id="bio" name="bio" rows="4" maxlength="2000" class="form-control">{{ old('bio', $author?->lecturerProfile?->bio) }}</textarea>
         </div>
         <div>
-            <label for="photo" class="form-label">Foto <span class="text-body-secondary small">(JPG, PNG, atau WEBP, maks. 2 MB; sebaiknya persegi)</span></label>
+            <label for="photo" class="form-label">Foto <span class="text-body-secondary small">(JPG, PNG, atau WEBP, maks. 2 MB; otomatis dipotong persegi dengan wajah di tengah. Banyak foto sekaligus: Impor massal → Foto dosen)</span></label>
             @if ($author?->lecturerProfile?->photo_url)
                 <div class="d-flex align-items-center gap-3 mb-2">
                     <img src="{{ asset($author->lecturerProfile->photo_url) }}" alt="Foto saat ini" class="rounded-circle" style="width: 64px; height: 64px; object-fit: cover;">

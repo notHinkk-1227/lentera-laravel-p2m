@@ -24,6 +24,7 @@ class DataImportService
         private readonly LecturerImportService $lecturers,
         private readonly PublicationStatsImportService $statistics,
         private readonly ScholarIdImportService $scholarIds,
+        private readonly LecturerPhotoImportService $photos,
     ) {}
 
     /**
@@ -40,7 +41,30 @@ class DataImportService
             ImportKind::Dosen => $this->runLecturers($path, $dryRun, $options),
             ImportKind::Statistik => $this->runStatistics($path, $dryRun),
             ImportKind::Scholar => $this->runScholarIds($path, $dryRun),
+            ImportKind::Foto => $this->runPhotos($path, $dryRun),
         };
+    }
+
+    private function runPhotos(string $zipPath, bool $dryRun): ImportReport
+    {
+        $plan = $this->photos->plan($zipPath);
+        $report = new ImportReport;
+
+        foreach ($plan as $row) {
+            $title = ($row['name'] !== '' ? $row['name'].' (SINTA '.$row['sinta_id'].')' : $row['file']);
+            match ($row['status']) {
+                LecturerPhotoImportService::NEW => $report->add($row['row'], $title, ImportReport::OK, ['Foto baru dari '.$row['file'].'.']),
+                LecturerPhotoImportService::REPLACE => $report->add($row['row'], $title, ImportReport::OK, ['Menggantikan foto yang sudah ada, dari '.$row['file'].'.']),
+                default => $report->add($row['row'], $title, ImportReport::ERROR, [$row['file'].': '.$row['note']]),
+            };
+        }
+        $report->addNote('info', 'Saat disimpan, setiap foto dipotong menjadi persegi 400×400 dengan wajah di tengah.');
+
+        if (! $dryRun) {
+            $this->photos->apply($zipPath, $plan);
+        }
+
+        return $report;
     }
 
     private function runBooksAndHki(string $path, bool $dryRun): ImportReport

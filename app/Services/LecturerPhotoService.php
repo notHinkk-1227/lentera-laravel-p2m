@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Support\PortraitCropper;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -13,6 +14,9 @@ use Illuminate\Support\Str;
  * lewat route publik /foto-dosen/{file}, jadi tidak bergantung pada storage:link. photo_url berisi
  * "foto-dosen/{nama-file}" sehingga komponen avatar cukup memakai asset(). Foto lama dari impor
  * (path di public/) tidak pernah disentuh di sini.
+ *
+ * Setiap foto dipotong menjadi persegi 400x400 dengan wajah di tengah (PortraitCropper), baik yang diunggah
+ * satu per satu maupun lewat impor massal, sehingga avatar semua dosen seragam.
  */
 class LecturerPhotoService
 {
@@ -20,11 +24,23 @@ class LecturerPhotoService
 
     private const DIRECTORY = 'lecturer-photos';
 
+    public function __construct(private readonly PortraitCropper $cropper) {}
+
     /** Simpan foto baru dan kembalikan nilai untuk photo_url. */
     public function store(UploadedFile $photo): string
     {
-        $name = Str::uuid()->toString().'.'.$photo->extension();
-        $photo->storeAs(self::DIRECTORY, $name, 'local');
+        return $this->storeContents((string) file_get_contents($photo->getRealPath()));
+    }
+
+    /**
+     * Potong lalu simpan isi file gambar; kembalikan nilai untuk photo_url.
+     *
+     * @throws \InvalidArgumentException bila isinya bukan gambar
+     */
+    public function storeContents(string $contents): string
+    {
+        $name = Str::uuid()->toString().'.jpg';
+        Storage::disk('local')->put(self::DIRECTORY.'/'.$name, $this->cropper->toSquareJpeg($contents));
 
         return self::URL_PREFIX.$name;
     }

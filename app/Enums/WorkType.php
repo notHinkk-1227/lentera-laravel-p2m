@@ -12,14 +12,15 @@ enum WorkType: string
     case Hki = 'HKI';
     case Buku = 'BUKU';
 
+    /** Label sesuai bahasa aktif (situs publik bisa berbahasa Inggris; admin selalu Indonesia). */
     public function label(): string
     {
-        return match ($this) {
+        return __(match ($this) {
             self::Research => 'Penelitian',
             self::Pkm => 'PkM',
             self::Hki => 'HKI',
             self::Buku => 'Buku',
-        };
+        });
     }
 
     /**
