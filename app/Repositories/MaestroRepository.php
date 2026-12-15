@@ -83,11 +83,15 @@ class MaestroRepository
         return $this->publicProfiles()->count();
     }
 
-    /** Semua dosen publik beserta karyanya, untuk indeks Riset Match. */
+    /** Semua dosen publik beserta karya katalognya (dengan SDG dan kata kunci), untuk indeks Riset Match. */
     public function getPublicWithWorks(): Collection
     {
         return $this->publicProfiles()
-            ->with(['author', 'studyProgram', 'works' => fn ($q) => $q->catalog()->select('works.id', 'works.type', 'works.year', 'works.title', 'works.roadmap_note')])
+            ->with([
+                'author', 'studyProgram',
+                'works' => fn ($q) => $q->catalog()->select('works.id', 'works.type', 'works.year', 'works.title', 'works.roadmap_note'),
+                'works.sdgs', 'works.keywords',
+            ])
             ->get();
     }
 

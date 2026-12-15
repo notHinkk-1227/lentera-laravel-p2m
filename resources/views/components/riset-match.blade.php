@@ -8,14 +8,16 @@
         'matched' => __(':count dosen cocok'),
         'recommendation' => __('Rekomendasi'),
         'sortedByMatch' => __('Urut kecocokan'),
-        'noTopicTitle' => __('Belum ada topik dipilih'),
-        'noTopicText' => __('Pilih topik di samping atau ketik kata kunci.'),
+        'noTopicTitle' => __('Belum ada SDG dipilih'),
+        'noTopicText' => __('Pilih SDG di samping atau ketik kata kunci.'),
         'noMatchTitle' => __('Belum ada yang cocok'),
-        'noMatchText' => __('Tambah topik, kurangi kata kunci, atau pilih semua program studi.'),
+        'noMatchText' => __('Tambah SDG, kurangi kata kunci, atau pilih semua program studi.'),
         'collaborated' => __('Pernah berkolaborasi'),
         'scopusDocs' => __(':count dokumen Scopus'),
         'citations' => __(':count sitasi'),
-        'works' => __(':count karya'),
+        'matchedWorks' => __(':matched dari :count karya cocok'),
+        'lecturers' => __(':count dosen'),
+        'noWorksYet' => __('belum ada karya'),
         'showLess' => __('Tampilkan lebih sedikit'),
         'showTop' => __('Lihat :count teratas'),
     ];
@@ -37,12 +39,18 @@
         <div class="rm-grid">
             <div class="rm-controls">
                 <div>
-                    <div class="rm-label">{{ __('Topik riset') }} <em id="rm-count">{{ __(':count dipilih', ['count' => 0]) }}</em></div>
-                    <div class="rm-chips" id="rm-topics"><span class="small text-body-secondary">{{ __('Memuat topik...') }}</span></div>
+                    <div class="rm-label">{{ __('Topik SDG') }} <em id="rm-count">{{ __(':count dipilih', ['count' => 0]) }}</em></div>
+                    <div class="rm-chips" id="rm-topics"><span class="small text-body-secondary">{{ __('Memuat SDG...') }}</span></div>
+                    <p class="rm-hint mb-0">{{ __('Dosen dicocokkan dari tanda SDG pada karyanya dan matching words SDG di judul karya. SDG yang pudar belum punya karya.') }}</p>
                 </div>
                 <div>
                     <label class="rm-label" for="rm-q">{{ __('Kata kunci tambahan') }} <em>{{ __('opsional') }}</em></label>
-                    <input type="text" id="rm-q" class="form-control form-control-sm" placeholder="{{ __('contoh: lereng, beton, anggaran') }}" autocomplete="off">
+                    <input type="text" id="rm-q" class="form-control form-control-sm" placeholder="{{ __('contoh: umkm, kecerdasan buatan') }}" autocomplete="off" aria-describedby="rm-q-hint">
+                    <p class="rm-hint mb-0" id="rm-q-hint">{{ __('Pisahkan dengan koma. Dicari di judul dan keywords karya dosen.') }}</p>
+                    <div id="rm-suggest" hidden>
+                        <div class="rm-hint mb-1">{{ __('Keywords yang sering dipakai:') }}</div>
+                        <div class="rm-chips" id="rm-suggest-list"></div>
+                    </div>
                 </div>
                 <div class="row g-2">
                     <div class="col-12">
@@ -66,6 +74,7 @@
                     <h3 class="h6 fw-bold mb-0" id="rm-title">{{ __('Rekomendasi') }}</h3>
                     <span class="small text-body-secondary" id="rm-note"></span>
                 </div>
+                <p class="rm-hint mb-0" id="rm-explain" hidden>{{ __('Persentase menggabungkan banyaknya karya yang cocok (75%, penuh pada 3 karya per pilihan) dan porsi karya dosen yang cocok (25%).') }}</p>
                 <div id="rm-list" class="rm-list" aria-live="polite"></div>
                 <button type="button" class="btn btn-link btn-sm align-self-center" id="rm-more" hidden></button>
             </div>
