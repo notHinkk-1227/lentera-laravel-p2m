@@ -5,12 +5,16 @@
     const endpoint = root.dataset.endpoint;
     const profileBase = root.dataset.profileBase;
     const messages = JSON.parse(root.dataset.i18n || '{}');
-    // Teks terjemahan dari server; "tunggal|jamak" dipilih menurut angka, ":count" diganti angkanya.
-    const t = (key, count) => {
+    // Teks terjemahan dari server; "tunggal|jamak" dipilih menurut angka, ":count" (dan ":matched") diganti angkanya.
+    const t = (key, count, matched) => {
         const forms = String(messages[key] || key).split('|');
         const text = forms.length > 1 && count !== 1 ? forms[1] : forms[0];
-        return count === undefined ? text : text.replace(':count', count);
+        const filled = count === undefined ? text : text.replace(':count', count);
+        return matched === undefined ? filled : filled.replace(':matched', matched);
     };
+    // Warna resmi 17 SDG (PBB), untuk lencana nomor pada pilihan.
+    const sdgColors = ['#E5243B', '#DDA63A', '#4C9F38', '#C5192D', '#FF3A21', '#26BDE2', '#FCC30B', '#A21942', '#FD6925',
+        '#DD1367', '#FD9D24', '#BF8B2E', '#3F7E44', '#0A97D9', '#56C02B', '#00689D', '#19486A'];
     const $ = (id) => document.getElementById(id);
     const state = { topics: [], all: false };
     let ready = false, timer = null, controller = null;
@@ -24,7 +28,7 @@
 
     function params() {
         const p = new URLSearchParams();
-        state.topics.forEach((t) => p.append('topics[]', t));
+        state.topics.forEach((n) => p.append('sdgs[]', n));
         if ($('rm-q').value.trim()) { p.set('q', $('rm-q').value.trim()); }
         if ($('rm-kind').value) { p.set('kind', $('rm-kind').value); }
         if ($('rm-prodi').value) { p.set('prodi', $('rm-prodi').value); }
@@ -32,7 +36,7 @@
     }
 
     function syncChips() {
-        root.querySelectorAll('.rm-chip').forEach((b) => b.setAttribute('aria-pressed', String(state.topics.includes(b.dataset.t))));
+        root.querySelectorAll('.rm-chip').forEach((b) => b.setAttribute('aria-pressed', String(state.topics.includes(Number(b.dataset.t)))));
         $('rm-count').textContent = t('selected', state.topics.length);
     }
 
@@ -51,9 +55,16 @@
     function init(data) {
         const box = $('rm-topics');
         box.textContent = '';
-        data.topics.forEach((t) => {
-            const b = el('button', 'rm-chip', t);
-            b.type = 'button'; b.dataset.t = t; b.setAttribute('aria-pressed', 'false');
+        data.topics.forEach((sdg) => {
+            const b = el('button', 'rm-chip rm-sdg');
+            b.type = 'button'; b.dataset.t = sdg.number; b.setAttribute('aria-pressed', 'false');
+            const no = el('span', 'rm-sdg-no', String(sdg.number));
+            no.style.background = sdgColors[sdg.number - 1];
+            b.appendChild(no);
+            b.appendChild(document.createTextNode(sdg.short_name || ('SDG ' + sdg.number)));
+            const detail = sdg.lecturers > 0 ? t('lecturers', sdg.lecturers) : t('noWorksYet');
+            b.title = 'SDG ' + sdg.number + (sdg.name ? ': ' + sdg.name : '') + ' (' + detail + ')';
+            if (sdg.lecturers === 0) { b.disabled = true; }
             box.appendChild(b);
         });
         data.programs.forEach((p) => { const o = el('option', '', p); o.value = p; $('rm-prodi').appendChild(o); });
@@ -71,10 +82,24 @@
         $('rm-more').hidden = true;
     }
 
+    // Saran dari keywords artikel; diklik untuk ditambahkan ke isian kata kunci.
+    function renderSuggestions(keywords) {
+        const list = $('rm-suggest-list');
+        list.textContent = '';
+        (keywords || []).forEach((k) => {
+            const b = el('button', 'rm-suggest', '+ ' + k);
+            b.type = 'button'; b.dataset.k = k;
+            list.appendChild(b);
+        });
+        $('rm-suggest').hidden = !list.children.length;
+    }
+
     function render(data) {
+        renderSuggestions(data.keyword_suggestions);
         const hasInput = state.topics.length || $('rm-q').value.trim();
         $('rm-title').textContent = hasInput ? t('matched', data.count) : t('recommendation');
         $('rm-note').textContent = hasInput && data.count ? t('sortedByMatch') : '';
+        $('rm-explain').hidden = !(hasInput && data.count);
         if (!hasInput) { return showMessage(t('noTopicTitle'), t('noTopicText')); }
         if (!data.count) { return showMessage(t('noMatchTitle'), t('noMatchText')); }
 
@@ -107,7 +132,7 @@
             r.works.forEach((w) => item.appendChild(el('div', 'rm-work', w.title + ' (' + w.year + ')')));
 
             item.appendChild(el('div', 'rm-stats',
-                ['H-Index ' + r.h_index, t('scopusDocs', r.scopus_docs), t('citations', r.citations), t('works', r.work_count)].join(' · ')));
+                [t('matchedWorks', r.work_count, r.matched_works), 'H-Index ' + r.h_index, t('scopusDocs', r.scopus_docs), t('citations', r.citations)].join(' · ')));
 
             list.appendChild(item);
         });
@@ -119,9 +144,16 @@
     }
 
     root.addEventListener('click', (e) => {
+        const suggestion = e.target.closest('.rm-suggest');
+        if (suggestion) {
+            const q = $('rm-q'), current = q.value.trim().replace(/[,;\s]+$/, '');
+            q.value = current ? current + ', ' + suggestion.dataset.k : suggestion.dataset.k;
+            state.all = false; load();
+            return;
+        }
         const chip = e.target.closest('.rm-chip');
-        if (chip) {
-            const t = chip.dataset.t, i = state.topics.indexOf(t);
+        if (chip && !chip.disabled) {
+            const t = Number(chip.dataset.t), i = state.topics.indexOf(t);
             if (i > -1) { state.topics.splice(i, 1); } else { state.topics.push(t); }
             state.all = false; syncChips(); load();
         }

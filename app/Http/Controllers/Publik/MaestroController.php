@@ -61,7 +61,7 @@ class MaestroController extends Controller
         return response()->json($result);
     }
 
-    /** Halaman Riset Match untuk umum: pilih topik atau kata kunci, lalu lihat dosen yang cocok. */
+    /** Halaman Riset Match untuk umum: pilih SDG atau kata kunci, lalu lihat dosen yang cocok. */
     public function matchPage(): View
     {
         return view('publik.riset-match');
@@ -83,8 +83,8 @@ class MaestroController extends Controller
     private function matchRules(): array
     {
         return [
-            'topics' => ['nullable', 'array', 'max:50'],
-            'topics.*' => ['string', 'max:40'],
+            'sdgs' => ['nullable', 'array', 'max:17'],
+            'sdgs.*' => ['integer', 'between:1,17'],
             'q' => ['nullable', 'string', 'max:100'],
             'kind' => ['nullable', 'in:PKM,RESEARCH'],
             'prodi' => ['nullable', 'string', 'max:150'],

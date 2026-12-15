@@ -14,6 +14,7 @@ use App\Repositories\SdgRepository;
 use App\Repositories\StudyProgramRepository;
 use App\Repositories\WorkRepository;
 use App\Support\AuthorMatch;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -38,7 +39,10 @@ class WorkService
     /** @param  array<string, mixed>  $input  hasil validasi WorkRules */
     public function create(User $admin, array $input, string $source = 'MANUAL'): Work
     {
-        return $this->works->create($this->prepare($input, null) + ['created_by' => $admin->id, 'source' => $source]);
+        $work = $this->works->create($this->prepare($input, null) + ['created_by' => $admin->id, 'source' => $source]);
+        $this->forgetResearchMatch();
+
+        return $work;
     }
 
     /**
@@ -58,7 +62,10 @@ class WorkService
     /** @param  array<string, mixed>  $input */
     public function update(Work $work, array $input): Work
     {
-        return $this->works->update($work, $this->prepare($input, $work));
+        $updated = $this->works->update($work, $this->prepare($input, $work));
+        $this->forgetResearchMatch();
+
+        return $updated;
     }
 
     /** @return bool false bila karya masih dipakai PkM lain sebagai sumber riset (tidak dihapus) */
@@ -69,8 +76,15 @@ class WorkService
         }
 
         $this->works->delete($work);
+        $this->forgetResearchMatch();
 
         return true;
+    }
+
+    /** Karya berubah: indeks Riset Match dibangun ulang pada pencarian berikutnya. */
+    private function forgetResearchMatch(): void
+    {
+        Cache::forget(ResearchMatchService::CACHE_KEY);
     }
 
     /**
