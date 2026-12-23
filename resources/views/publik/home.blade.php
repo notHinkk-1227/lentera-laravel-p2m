@@ -224,4 +224,35 @@
         </div>
     </div>
 </section>
+
+<section class="border-top bg-body-tertiary" aria-labelledby="site-visits-title">
+    <div class="container-fluid px-3 px-lg-5 py-5 landing-section">
+        <h2 class="h4 text-center mb-1" id="site-visits-title">{{ __('Statistik kunjungan') }}</h2>
+        <p class="text-center text-body-secondary mb-4">
+            {{ __('Jumlah kunjungan ke situs LENTERA & MAESTRO.') }}
+            @if ($siteVisits['since'])
+                {{ __('Dihitung sejak :date.', ['date' => $siteVisits['since']->translatedFormat('j F Y')]) }}
+            @endif
+        </p>
+        <div class="row row-cols-1 row-cols-sm-3 g-3 mx-auto visit-stats">
+            @foreach ([
+                ['key' => 'today', 'label' => __('Hari ini'), 'icon' => 'calendar-day', 'accent' => 'brand'],
+                ['key' => 'month', 'label' => __('Bulan ini'), 'icon' => 'calendar3', 'accent' => 'accent'],
+                ['key' => 'total', 'label' => __('Total'), 'icon' => 'people', 'accent' => 'brand'],
+            ] as $item)
+                <div class="col">
+                    <div class="card h-100 browse-{{ $item['accent'] }}">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <span class="browse-icon" aria-hidden="true"><i class="bi bi-{{ $item['icon'] }}"></i></span>
+                            <div>
+                                <div class="browse-count">{{ $num($siteVisits[$item['key']]) }}</div>
+                                <div class="small text-body-secondary mt-1">{{ $item['label'] }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection

@@ -9,6 +9,8 @@ use App\Http\Controllers\Controller;
 use App\Repositories\MaestroRepository;
 use App\Repositories\SdgRepository;
 use App\Repositories\WorkRepository;
+use App\Services\PageViewService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
@@ -26,10 +28,14 @@ class HomeController extends Controller
         private readonly WorkRepository $articles,
         private readonly MaestroRepository $maestro,
         private readonly SdgRepository $sdgs,
+        private readonly PageViewService $pageViews,
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        // Dicatat sebelum angkanya dibaca, supaya pengunjung pertama melihat 1, bukan 0.
+        $this->pageViews->recordSiteVisit($request);
+
         $articlesByType = $this->articles->countPublishedByType();
         $allByType = $this->articles->countAllPublishedByType();
 
@@ -47,6 +53,7 @@ class HomeController extends Controller
             'popularDays' => self::POPULAR_DAYS,
             'popular' => $this->popularWorks(),
             'topLecturers' => $this->topLecturers(),
+            'siteVisits' => $this->pageViews->siteSummary(),
         ]);
     }
 

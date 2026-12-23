@@ -20,6 +20,7 @@ use App\Repositories\WorkRepository;
 use App\Services\PageViewService;
 use Database\Seeders\SdgSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\Support\Fixtures;
 use Tests\TestCase;
 
@@ -151,6 +152,127 @@ class PageViewTest extends TestCase
         (new AuthorRepository)->delete($this->farah->id);
 
         $this->assertSame(0, PageView::query()->count());
+    }
+
+    // ---- Kunjungan situs ----------------------------------------------------------
+
+    private function siteViews(): int
+    {
+        return $this->views->total(PageViewSubject::Site, PageViewSubject::SITE_ID);
+    }
+
+    public function test_sesi_baru_membuka_beranda_langsung_melihat_kunjungannya_terhitung(): void
+    {
+        $response = $this->get(route('home'))->assertOk()
+            ->assertSee('Statistik kunjungan')
+            ->assertSee('Dihitung sejak');
+
+        $response->assertViewHas('siteVisits', fn (array $visits): bool => [$visits['today'], $visits['month'], $visits['total']] === [1, 1, 1]);
+    }
+
+    public function test_pindah_halaman_dalam_jendela_sesi_dihitung_sekali_dan_setelahnya_dihitung_lagi(): void
+    {
+        $article = $this->makeArticle('Karya Dilihat', WorkType::Research, $this->teknik, $this->andi);
+        $key = PageViewSubject::Site->value.':'.PageViewSubject::SITE_ID;
+
+        $this->get(route('home'))->assertOk();
+        $this->get(route('home'))->assertOk();
+        $this->get(route('lentera.index'))->assertOk();
+        $this->get(route('articles.show', $article->id))->assertOk();
+        $this->get(route('maestro.index'))->assertOk();
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk();
+        $this->get(route('riset-match'))->assertOk();
+        $this->assertSame(1, $this->siteViews());
+
+        $this->withSession(['page_views' => [$key => time() - PageViewService::DEDUPE_SECONDS - 5]])
+            ->get(route('maestro.index'))->assertOk();
+        $this->assertSame(2, $this->siteViews());
+    }
+
+    public function test_setiap_halaman_utama_mencatat_kunjungan_situs(): void
+    {
+        $article = $this->makeArticle('Karya Dilihat', WorkType::Research, $this->teknik, $this->andi);
+        $pages = [route('lentera.index'), route('articles.show', $article->id), route('maestro.index'), route('maestro.show', 'andi-wijaya'), route('riset-match')];
+
+        foreach ($pages as $i => $page) {
+            $this->flushSession();
+            $this->get($page)->assertOk();
+            $this->assertSame($i + 1, $this->siteViews(), $page);
+        }
+    }
+
+    public function test_admin_bot_prefetch_404_dan_rute_lain_tidak_menambah_kunjungan_situs(): void
+    {
+        $article = $this->makeArticle('Karya Dilihat', WorkType::Research, $this->teknik, $this->andi);
+
+        $this->withHeader('User-Agent', 'Mozilla/5.0 (compatible; Googlebot/2.1)')->get(route('home'))->assertOk();
+        $this->withHeader('User-Agent', 'Mozilla/5.0')->withHeader('Purpose', 'prefetch')->get(route('lentera.index'))->assertOk();
+        $this->withHeader('Purpose', '')->actingAs($this->admin)->get(route('home'))->assertOk();
+        $this->post(route('logout'));
+        $this->flushSession();
+
+        $this->get(route('articles.show', 99999))->assertNotFound();
+        $this->get(route('maestro.show', 'tidak-ada'))->assertNotFound();
+        $this->get('/search?q=uji')->assertRedirect();
+        $this->get(route('locale.switch', 'en'))->assertRedirect();
+        $this->getJson(route('riset-match.cari'))->assertOk();
+        $this->getJson(route('maestro.match', 'andi-wijaya'))->assertOk();
+        $this->get(route('articles.download', $article->id));
+        $this->get(route('login'))->assertOk();
+
+        $this->assertSame(0, $this->siteViews());
+    }
+
+    public function test_batas_hari_kunjungan_situs_memakai_waktu_indonesia(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-22 23:30', 'Asia/Jakarta'));
+        $this->get(route('home'))->assertOk();
+
+        $this->flushSession();
+        $this->travelTo(Carbon::parse('2026-12-23 00:30', 'Asia/Jakarta'));
+        $this->get(route('home'))->assertOk();
+
+        $dates = PageView::query()->where('subject_type', PageViewSubject::Site->value)->orderBy('view_date')->pluck('view_date')
+            ->map(fn ($date): string => substr((string) $date, 0, 10))->all();
+        $this->assertSame(['2026-12-22', '2026-12-23'], $dates);
+    }
+
+    public function test_ringkasan_menjumlahkan_hari_ini_bulan_berjalan_dan_total(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 10:00', 'Asia/Jakarta'));
+        $site = fn (string $date, int $times) => array_map(
+            fn () => $this->views->increment(PageViewSubject::Site, PageViewSubject::SITE_ID, Carbon::parse($date)),
+            range(1, $times),
+        );
+        $site('2026-12-15', 2);
+        $site('2026-12-14', 3);
+        $site('2026-11-30', 4);
+        $this->views->increment(PageViewSubject::Work, 7);
+
+        $summary = app(PageViewService::class)->siteSummary();
+
+        $this->assertSame([2, 5, 9], [$summary['today'], $summary['month'], $summary['total']]);
+        $this->assertSame('2026-11-30', $summary['since']?->toDateString());
+    }
+
+    public function test_beranda_tanpa_kunjungan_tercatat_tetap_terbuka_dengan_angka_nol(): void
+    {
+        $summary = app(PageViewService::class)->siteSummary();
+
+        $this->assertSame(['today' => 0, 'month' => 0, 'total' => 0, 'since' => null], $summary);
+    }
+
+    public function test_kunjungan_situs_tidak_mengubah_statistik_karya_dan_dosen(): void
+    {
+        $article = $this->makeArticle('Karya Dilihat', WorkType::Research, $this->teknik, $this->andi);
+
+        $this->get(route('articles.show', $article->id))->assertOk();
+        $this->get(route('maestro.show', 'andi-wijaya'))->assertOk();
+
+        $this->assertSame(1, $this->viewsOf(PageViewSubject::Work, $article->id));
+        $this->assertSame(1, $this->viewsOf(PageViewSubject::Author, $this->andi->id));
+        $this->assertSame(1, $this->siteViews());
+        $this->assertSame([$article->id], (new WorkRepository)->mostViewed(null, null, 10)->pluck('id')->all());
     }
 
     // ---- Peringkat ----------------------------------------------------------------

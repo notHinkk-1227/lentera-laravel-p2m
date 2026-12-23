@@ -17,25 +17,27 @@ use App\Http\Controllers\Publik\LenteraController;
 use App\Http\Controllers\Publik\LocaleController;
 use App\Http\Controllers\Publik\MaestroController;
 use App\Http\Controllers\Publik\WorkController;
+use App\Http\Middleware\RecordSiteVisit;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // ---- Publik (tanpa login) -------------------------------------------------------
 // Situs publik tersedia dalam bahasa Indonesia dan Inggris; panel admin tetap berbahasa Indonesia.
+// RecordSiteVisit menghitung kunjungan situs hanya di halaman utama; beranda mencatat di controller.
 Route::middleware(SetLocale::class)->group(function (): void {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/bahasa/{locale}', LocaleController::class)->whereIn('locale', SetLocale::SUPPORTED)->name('locale.switch');
     Route::get('/foto-dosen/{file}', [LecturerPhotoController::class, 'show'])->where('file', '[A-Za-z0-9.-]+')->name('foto-dosen');
-    Route::get('/lentera', [LenteraController::class, 'index'])->name('lentera.index');
+    Route::get('/lentera', [LenteraController::class, 'index'])->middleware(RecordSiteVisit::class)->name('lentera.index');
     // Tautan /search lama (sebelum pencarian digabung ke LENTERA) tetap bekerja: dialihkan beserta filternya.
     Route::get('/search', fn (Request $request) => redirect()->route('lentera.index', $request->query(), 301));
-    Route::get('/articles/{id}', [WorkController::class, 'show'])->whereNumber('id')->name('articles.show');
+    Route::get('/articles/{id}', [WorkController::class, 'show'])->whereNumber('id')->middleware(RecordSiteVisit::class)->name('articles.show');
     Route::get('/articles/{id}/download', [WorkController::class, 'download'])->whereNumber('id')->name('articles.download');
-    Route::get('/maestro', [MaestroController::class, 'index'])->name('maestro.index');
-    Route::get('/maestro/{slug}', [MaestroController::class, 'show'])->name('maestro.show');
+    Route::get('/maestro', [MaestroController::class, 'index'])->middleware(RecordSiteVisit::class)->name('maestro.index');
+    Route::get('/maestro/{slug}', [MaestroController::class, 'show'])->middleware(RecordSiteVisit::class)->name('maestro.show');
     Route::get('/maestro/{slug}/match', [MaestroController::class, 'match'])->middleware('throttle:60,1')->name('maestro.match');
-    Route::get('/riset-match', [MaestroController::class, 'matchPage'])->name('riset-match');
+    Route::get('/riset-match', [MaestroController::class, 'matchPage'])->middleware(RecordSiteVisit::class)->name('riset-match');
     Route::get('/riset-match/cari', [MaestroController::class, 'matchSearch'])->middleware('throttle:60,1')->name('riset-match.cari');
 });
 
